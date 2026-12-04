@@ -1,0 +1,491 @@
+/* ==========================================================================
+   /assinar/:token — assinatura pelo celular (Alex Sousa Tech Gestão 3.0.0)
+   Tela focada: sem menu do site. Documento em "papel" claro para leitura confortável.
+   ========================================================================== */
+
+.ass-pagina {
+  min-height: 100vh;
+  padding-bottom: 48px;
+}
+
+.ass-topo {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--linha);
+  background: var(--vidro-forte);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.ass-topo .logo__marca img {
+  height: 30px;
+  width: auto;
+}
+
+.ass-seguro {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ok);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ass-conteudo {
+  display: grid;
+  gap: 18px;
+  width: min(760px, 100%);
+  margin: 0 auto;
+  padding: 20px 14px;
+}
+
+.ass-intro {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  color: var(--texto-2);
+}
+
+.ass-intro svg {
+  flex: none;
+  margin-top: 4px;
+  color: var(--azul-claro);
+}
+
+.ass-intro h1 {
+  margin: 0 0 4px;
+  color: var(--texto);
+  font-size: clamp(20px, 5vw, 26px);
+  line-height: 1.2;
+}
+
+.ass-intro p {
+  margin: 0;
+}
+
+.ass-pequeno {
+  color: var(--texto-3);
+  font-size: 13px;
+}
+
+/* Documento */
+.ass-doc {
+  padding: 22px 18px;
+  border-radius: 16px;
+  background: #fff;
+  color: #0b1a2e;
+  box-shadow: 0 20px 50px -24px rgba(0, 0, 0, 0.8);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.ass-doc__topo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #0564d6;
+}
+
+.ass-doc__topo > div {
+  display: grid;
+  gap: 2px;
+}
+
+.ass-doc__topo span {
+  color: #5b6b80;
+  font-size: 13px;
+}
+
+.ass-doc__codigo {
+  text-align: right;
+}
+
+.ass-doc__codigo strong {
+  font-size: 18px;
+}
+
+.ass-doc__titulo {
+  margin: 16px 0 6px;
+  color: #0b1a2e;
+  font-size: 21px;
+  line-height: 1.25;
+}
+
+.ass-doc__secao {
+  margin-top: 16px;
+}
+
+.ass-doc__secao h3 {
+  margin: 0 0 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #d6dee8;
+  color: #0564d6;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ass-doc__secao p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.ass-doc dl {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.ass-doc dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ass-doc dt {
+  color: #5b6b80;
+}
+
+.ass-doc dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.ass-doc dl .destaque dd {
+  color: #0564d6;
+  font-size: 18px;
+}
+
+.ass-doc__lista {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ass-doc__lista li {
+  display: grid;
+  gap: 1px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #f3f6fa;
+}
+
+.ass-doc__lista li.feito {
+  border-left: 3px solid #00a06b;
+}
+
+.ass-doc__lista small {
+  color: #5b6b80;
+}
+
+.ass-doc__rodape {
+  margin-top: 18px;
+  padding-top: 10px;
+  border-top: 1px solid #d6dee8;
+  color: #5b6b80;
+  font-size: 12px;
+}
+
+.ass-fim {
+  height: 1px;
+}
+
+/* Cartões e formulário */
+.ass-cartao {
+  display: grid;
+  gap: 12px;
+  padding: 20px 18px;
+  border: 1px solid var(--linha-forte);
+  border-radius: 18px;
+  background: var(--vidro-forte);
+}
+
+.ass-cartao h1,
+.ass-cartao h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 20px;
+}
+
+.ass-cartao p {
+  margin: 0;
+  color: var(--texto-2);
+}
+
+.ass-icone {
+  color: var(--azul-claro);
+}
+
+.ass-form label,
+.ass-rotulo {
+  color: var(--texto-2);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ass-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--linha-forte);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--texto);
+  font-size: 16px; /* 16px evita o zoom automático do iPhone */
+}
+
+.ass-input:focus {
+  border-color: var(--azul);
+  outline: 2px solid rgba(47, 125, 255, 0.35);
+}
+
+.ass-input[aria-invalid='true'] {
+  border-color: var(--erro);
+}
+
+.ass-input--codigo {
+  max-width: 220px;
+  font-size: 26px;
+  letter-spacing: 0.4em;
+  text-align: center;
+}
+
+.ass-aceite {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px;
+  border: 1px solid var(--linha-forte);
+  border-radius: 12px;
+  font-weight: 400 !important;
+  line-height: 1.5;
+}
+
+.ass-aceite input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  accent-color: var(--verde);
+}
+
+.ass-erro {
+  margin: -4px 0 0;
+  color: var(--erro);
+  font-size: 14px;
+}
+
+.ass-ok {
+  color: var(--ok) !important;
+}
+
+.ass-botao {
+  min-height: 52px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--azul), var(--azul-2));
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 12px 28px -14px rgba(47, 125, 255, 0.9);
+  transition: transform 0.15s ease, opacity 0.2s ease;
+}
+
+.ass-botao:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.ass-botao:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ass-botao--sec {
+  border: 1px solid var(--linha-forte);
+  background: transparent;
+  box-shadow: none;
+}
+
+.ass-botao--perigo {
+  background: #c2273d;
+  box-shadow: none;
+}
+
+.ass-seguranca {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+.ass-seguranca svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--ok);
+}
+
+.ass-recusa {
+  text-align: center;
+}
+
+.ass-link {
+  border: 0;
+  background: none;
+  color: var(--texto-3);
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.ass-linha {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+/* Estados (carregando, concluído, erro) */
+.ass-estado {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 48px 18px;
+  text-align: center;
+}
+
+.ass-estado h1 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.ass-estado p {
+  max-width: 480px;
+  margin: 0;
+  color: var(--texto-2);
+}
+
+.ass-estado--ok svg {
+  color: var(--ok);
+}
+
+.ass-estado--aviso svg {
+  color: var(--alerta);
+}
+
+.ass-estado--erro svg {
+  color: var(--erro);
+}
+
+.ass-girando {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--linha-forte);
+  border-top-color: var(--azul);
+  border-radius: 50%;
+  animation: ass-gira 0.9s linear infinite;
+}
+
+@keyframes ass-gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Quadro de assinatura (mesmo comportamento do painel) */
+.sig-pad {
+  display: grid;
+  gap: 8px;
+}
+
+.sig-pad__area {
+  position: relative;
+  overflow: hidden;
+  border: 1.5px dashed #9fb3c8;
+  border-radius: 14px;
+  background: #fbfdff;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.sig-pad__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.sig-pad__line {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 26%;
+  border-bottom: 1.5px solid #c7d3e0;
+  pointer-events: none;
+}
+
+.sig-pad__hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(26% + 10px);
+  transform: translateX(-50%);
+  color: #8a9bb0;
+  font-size: 15px;
+  pointer-events: none;
+}
+
+.sig-pad__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.sig-pad__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--linha-forte);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--texto);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.sig-pad__btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+@media (max-width: 520px) {
+  .ass-doc__codigo {
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ass-girando {
+    animation-duration: 3s;
+  }
+  .ass-botao {
+    transition: none;
+  }
+}

@@ -3,5 +3,6 @@ Allow: /
 Disallow: /api/
 Disallow: /app-shell
 Disallow: /conta
+Disallow: /assinar/
 
 Sitemap: https://site.alexsousatech.com.br/sitemap.xml

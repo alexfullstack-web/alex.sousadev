@@ -25,6 +25,8 @@ const Entrar = conta('Entrar');
 const Cadastro = conta('Cadastro');
 const EsqueciSenha = conta('EsqueciSenha');
 const RedefinirSenha = conta('RedefinirSenha');
+// Assinatura digital pelo celular (QR Code/link enviado pelo Gestão). Tela focada, fora do menu.
+const Assinar = lazy(() => import('./assinatura/Assinar.jsx'));
 
 // Links "/pagina#secao": rola até a seção (esperando a página montar); troca de página volta ao topo.
 function Rolagem() {
@@ -52,13 +54,15 @@ export default function App() {
   const { pathname } = useLocation();
   // A área do cliente (/conta) tem cabeçalho e navegação próprios, como uma plataforma.
   const areaCliente = pathname === '/conta' || pathname.startsWith('/conta/');
+  // Página de assinatura: sem cabeçalho, rodapé nem botão do WhatsApp (foco no documento).
+  const telaFocada = areaCliente || pathname.startsWith('/assinar/');
   return (
     <>
       <TechBackground />
       <a className="pular" href="#conteudo">
         Pular para o conteúdo
       </a>
-      {!areaCliente && <Header />}
+      {!telaFocada && <Header />}
       <Rolagem />
       <main id="conteudo" tabIndex={-1}>
         {/* A chave reinicia a transição suave a cada troca de página. */}
@@ -85,13 +89,14 @@ export default function App() {
                 <Route path="esqueci-senha" element={<EsqueciSenha />} />
                 <Route path="redefinir-senha" element={<RedefinirSenha />} />
               </Route>
+              <Route path="/assinar/:token" element={<Assinar />} />
               <Route path="*" element={<NaoEncontrado />} />
             </Routes>
           </Suspense>
         </div>
       </main>
-      {!areaCliente && <Footer />}
-      {!areaCliente && <WhatsAppFloat />}
+      {!telaFocada && <Footer />}
+      {!telaFocada && <WhatsAppFloat />}
     </>
   );
 }
