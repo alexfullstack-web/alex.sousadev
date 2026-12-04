@@ -60,6 +60,9 @@ export default function Footer() {
             <li>
               <Link to="/conta">Área do cliente</Link>
             </li>
+            <li>
+              <Link to="/suporte">Suporte 24 horas</Link>
+            </li>
           </ul>
         </nav>
 

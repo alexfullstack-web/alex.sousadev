@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Github, Instagram, Mail, MessageCircle, Send } from 'lucide-react';
+import { ArrowUpRight, Github, Headset, Instagram, Mail, MessageCircle, Send } from 'lucide-react';
 import PaginaTopo from '../components/PaginaTopo.jsx';
 import Reveal from '../components/Reveal.jsx';
 import Cartao from '../components/ui/Cartao.jsx';
@@ -32,6 +32,9 @@ export default function Contato() {
       >
         <Link to="/orcamento" className="btn btn--primario">
           <Send size={18} aria-hidden="true" /> Solicitar orçamento
+        </Link>
+        <Link to="/suporte" className="btn btn--contorno">
+          <Headset size={18} aria-hidden="true" /> Suporte 24 horas
         </Link>
       </PaginaTopo>
       <section className="secao secao--colada" aria-label="Canais de contato">

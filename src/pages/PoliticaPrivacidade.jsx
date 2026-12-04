@@ -5,7 +5,7 @@ import { CAMINHO_PRIVACIDADE, CAMINHO_TERMOS } from '../data/legal.js';
 import { useSeo } from '../hooks/useSeo.js';
 import { entidadesTrilha } from '../seo/schema.js';
 
-const ATUALIZADO = { iso: '2026-11-19', rotulo: '19 de novembro de 2026' };
+const ATUALIZADO = { iso: '2026-12-04', rotulo: '4 de dezembro de 2026' };
 
 // Regra deste texto: descrever só o que está implementado no site e no Alex Sousa Tech Gestão.
 // Ao mudar o tratamento de dados (novo campo, novo fornecedor, nova finalidade), atualize aqui e a data.
@@ -37,12 +37,18 @@ const SECOES = [
             registro de que você autorizou o uso dos dados (data e hora).
           </li>
           <li>
+            <strong>Suporte e chamados (página /suporte):</strong> as mensagens da conversa, o nome e o contato que você decidir informar, o assunto e a descrição de um
+            chamado, o registro do seu aceite (data e hora), a página de origem, a identificação do navegador e o endereço IP (para evitar abuso). As respostas automáticas
+            são da Mariana, assistente virtual, e são identificadas como tal.
+          </li>
+          <li>
             <strong>Dados técnicos do pedido:</strong> a página de onde ele foi enviado, a identificação do navegador e uma versão cifrada (hash) do endereço IP, usada para
             evitar abuso. O IP em si não é guardado com o pedido.
           </li>
           <li>
             <strong>Navegação:</strong> o site não usa cookies de publicidade nem ferramentas de análise de audiência. Ele guarda no seu navegador apenas uma marcação temporária
-            (que some ao fechar a aba) para não repetir a animação de abertura. Na área do cliente, um cookie de sessão essencial (inacessível a scripts) mantém você
+            (que some ao fechar a aba) para não repetir a animação de abertura. Se você usar o chat de suporte, o navegador guarda um código aleatório que dá acesso só à sua
+            conversa, para você poder voltar a ela; usar “Nova conversa” apaga esse código. Na área do cliente, um cookie de sessão essencial (inacessível a scripts) mantém você
             conectado; ele é apagado quando você sai da conta.
           </li>
         </ul>
@@ -149,6 +155,11 @@ const SECOES = [
           registrada no formulário.
         </li>
         <li>
+          <strong>Atender pelo suporte</strong> (conversa com a assistente virtual e com a equipe, e chamados). Base legal: a sua autorização registrada ao iniciar a conversa ou
+          enviar o chamado e, quando você já é cliente, a execução do contrato. A assistente virtual responde com base nas informações oficiais da empresa. Se a empresa ativar
+          um serviço de inteligência artificial para ajudar nas respostas, o texto da conversa é enviado a esse fornecedor só para gerar a resposta.
+        </li>
+        <li>
           <strong>Manter a sua conta na área do cliente</strong>, permitir o acesso aos seus dados e proteger a conta contra acessos indevidos. Base legal: execução de
           contrato e procedimentos preliminares a pedido do titular, e legítimo interesse na segurança.
         </li>
@@ -181,7 +192,7 @@ const SECOES = [
           e o sistema.
         </p>
         <p>
-          Pedidos de orçamento, cadastros e o histórico de acessos são mantidos enquanto forem necessários para a finalidade ou para a relação com o cliente. O sistema não os
+          Pedidos de orçamento, conversas e chamados de suporte, cadastros e o histórico de acessos são mantidos enquanto forem necessários para a finalidade ou para a relação com o cliente. O sistema não os
           apaga automaticamente. Eles podem ser excluídos a seu pedido, salvo quando a lei exigir a guarda. Os códigos de verificação deixam de valer em 5 minutos e nunca ficam
           guardados em texto.
         </p>

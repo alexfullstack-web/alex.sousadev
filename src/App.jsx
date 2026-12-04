@@ -27,6 +27,8 @@ const EsqueciSenha = conta('EsqueciSenha');
 const RedefinirSenha = conta('RedefinirSenha');
 // Assinatura digital pelo celular (QR Code/link enviado pelo Gestão). Tela focada, fora do menu.
 const Assinar = lazy(() => import('./assinatura/Assinar.jsx'));
+// Suporte 24 horas: conversa com a Mariana (assistente virtual), perguntas frequentes e chamados.
+const Suporte = lazy(() => import('./suporte/Suporte.jsx'));
 
 // Links "/pagina#secao": rola até a seção (esperando a página montar); troca de página volta ao topo.
 function Rolagem() {
@@ -78,6 +80,7 @@ export default function App() {
               <Route path="/projetos/*" element={<Navigate to="/servicos" replace />} />
               <Route path="/orcamento" element={<Orcamento />} />
               <Route path="/contato" element={<Contato />} />
+              <Route path="/suporte" element={<Suporte />} />
               <Route path={CAMINHO_PRIVACIDADE} element={<PoliticaPrivacidade />} />
               <Route path={CAMINHO_TERMOS} element={<TermosUso />} />
               {/* Endereço antigo: a Vercel redireciona (308); aqui cobre a navegação interna. */}

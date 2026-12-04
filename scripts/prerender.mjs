@@ -58,6 +58,7 @@ const paginas = [
   ['/planos', 'planos.html', {}],
   ['/orcamento', 'orcamento.html', {}],
   ['/contato', 'contato.html', {}],
+  ['/suporte', 'suporte.html', {}],
   ['/politica-de-privacidade', 'politica-de-privacidade.html', {}],
   ['/termos-de-uso', 'termos-de-uso.html', {}],
   ['/404', '404.html', {}],
