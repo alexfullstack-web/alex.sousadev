@@ -3,7 +3,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Footer from './components/Footer.jsx';
 import Header from './components/Header.jsx';
 import TechBackground from './components/TechBackground.jsx';
-import WhatsAppFloat from './components/WhatsAppFloat.jsx';
+import ChatFlutuante from './suporte/ChatFlutuante.jsx';
 import { CarregandoPagina } from './components/ui/Carregando.jsx';
 import Home from './pages/Home.jsx';
 import { CAMINHO_PRIVACIDADE, CAMINHO_TERMOS } from './data/legal.js';
@@ -99,7 +99,8 @@ export default function App() {
         </div>
       </main>
       {!telaFocada && <Footer />}
-      {!telaFocada && <WhatsAppFloat />}
+      {/* Atendimento em todas as páginas, inclusive na Área do Cliente (na /suporte o chat já está na página; na assinatura, não). O WhatsApp fica dentro da janela. */}
+      {(!telaFocada || areaCliente) && pathname !== '/suporte' && <ChatFlutuante />}
     </>
   );
 }

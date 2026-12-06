@@ -668,3 +668,15 @@
     display: none;
   }
 }
+
+.chat-inicio__conta {
+  margin: 0;
+  color: var(--texto-2);
+  font-size: 0.9rem;
+}
+
+.chat-inicio__aviso {
+  margin: 6px 0 0;
+  color: var(--texto-3);
+  font-size: 0.78rem;
+}

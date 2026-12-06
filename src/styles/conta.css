@@ -1086,3 +1086,74 @@ button.cartao__link {
     justify-content: flex-start;
   }
 }
+
+/* Área do Cliente → Atendimento (Gestão 3.0.0, Fase 9) */
+.historico__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 10px 0 6px;
+}
+.historico__titulo {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 26px 0 10px;
+  font-size: 1.05rem;
+}
+.historico__solucao {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--ok);
+  border-radius: 8px;
+  background: rgba(34, 201, 139, 0.08);
+  color: var(--texto-2);
+}
+.historico .gira {
+  transform: rotate(180deg);
+}
+.historico-msgs {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 12px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  list-style: none;
+  max-height: 420px;
+  overflow-y: auto;
+}
+.historico-msg p {
+  margin: 2px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.historico-msg__autor {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  color: var(--texto-3);
+  font-size: 0.78rem;
+}
+.historico-msg--visitor {
+  padding-left: 10px;
+  border-left: 2px solid var(--azul);
+}
+.historico-msg--bot {
+  padding-left: 10px;
+  border-left: 2px solid var(--ok);
+}
+.historico-msg--agent {
+  padding-left: 10px;
+  border-left: 2px solid var(--azul-claro);
+}
+.historico-msg__sistema {
+  color: var(--texto-3);
+  font-size: 0.8rem;
+}
+.historico-ok {
+  margin-top: 6px;
+}
+.historico-form {
+  margin-top: 6px;
+}

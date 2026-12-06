@@ -5,7 +5,7 @@ import { CAMINHO_PRIVACIDADE, CAMINHO_TERMOS } from '../data/legal.js';
 import { useSeo } from '../hooks/useSeo.js';
 import { entidadesTrilha } from '../seo/schema.js';
 
-const ATUALIZADO = { iso: '2026-12-04', rotulo: '4 de dezembro de 2026' };
+const ATUALIZADO = { iso: '2026-12-06', rotulo: '6 de dezembro de 2026' };
 
 // Regra deste texto: descrever só o que está implementado no site e no Alex Sousa Tech Gestão.
 // Ao mudar o tratamento de dados (novo campo, novo fornecedor, nova finalidade), atualize aqui e a data.
@@ -156,8 +156,11 @@ const SECOES = [
         </li>
         <li>
           <strong>Atender pelo suporte</strong> (conversa com a assistente virtual e com a equipe, e chamados). Base legal: a sua autorização registrada ao iniciar a conversa ou
-          enviar o chamado e, quando você já é cliente, a execução do contrato. A assistente virtual responde com base nas informações oficiais da empresa. Se a empresa ativar
-          um serviço de inteligência artificial para ajudar nas respostas, o texto da conversa é enviado a esse fornecedor só para gerar a resposta.
+          enviar o chamado e, quando você já é cliente, a execução do contrato. A assistente virtual responde com base nas informações oficiais da empresa. Quando a empresa ativa a
+          inteligência artificial do Google (Gemini) para ajudar nas respostas, o texto da pergunta é enviado ao Google só para gerar a resposta, depois de
+          removidos CPF, CNPJ, números de cartão, e-mails, telefones, CEP e valores; seu nome e seus contatos não são enviados, e assuntos de pagamento,
+          cobrança e documentos não passam pela inteligência artificial. Nesse uso gratuito, o Google pode revisar o conteúdo enviado para melhorar os
+          serviços dele. Por isso, não escreva dados pessoais ou sensíveis no chat.
         </li>
         <li>
           <strong>Manter a sua conta na área do cliente</strong>, permitir o acesso aos seus dados e proteger a conta contra acessos indevidos. Base legal: execução de

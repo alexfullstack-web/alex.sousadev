@@ -12,6 +12,7 @@ import {
   Eye,
   EyeOff,
   Fingerprint,
+  Headset,
   House,
   IdCard,
   KeyRound,
@@ -42,6 +43,7 @@ import { CAMINHO_PRIVACIDADE, CAMINHO_TERMOS } from '../data/legal.js';
 import { useSeo } from '../hooks/useSeo.js';
 import * as api from './api.js';
 import { MeusPagamentos, MinhasAssinaturas, MinhasPlataformas, useCarregar } from './Assinaturas.jsx';
+import { Atendimento } from './Atendimento.jsx';
 import { ContaProvider, useConta } from './ContaContext.jsx';
 import '../styles/conta.css';
 
@@ -534,6 +536,7 @@ const ABAS = [
   { id: 'assinaturas', rotulo: 'Minhas assinaturas', icone: Repeat, grupo: 'Serviços' },
   { id: 'plataformas', rotulo: 'Minhas plataformas', icone: Boxes, grupo: 'Serviços' },
   { id: 'pagamentos', rotulo: 'Meus pagamentos', icone: Receipt, grupo: 'Serviços' },
+  { id: 'atendimento', rotulo: 'Atendimento', icone: Headset, grupo: 'Serviços' },
   { id: 'dados', rotulo: 'Dados da conta', icone: PencilLine, grupo: 'Conta' },
   { id: 'senha', rotulo: 'Segurança', icone: ShieldCheck, grupo: 'Conta' },
   { id: 'contato', rotulo: 'Entrar em contato', icone: MessageCircle, grupo: 'Conta' },
@@ -680,6 +683,7 @@ export function MinhaConta() {
           {aba === 'dados' && <AtualizarDados />}
           {aba === 'senha' && <TrocarSenha />}
           {aba === 'contato' && <Contato />}
+          {aba === 'atendimento' && <Atendimento />}
         </div>
       </div>
     </div>

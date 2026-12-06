@@ -11,7 +11,7 @@ export const limparToken = () => {
   token = null;
 };
 
-async function chamar(caminho, { metodo = 'GET', corpo, autenticado = false, tempo = 60000 } = {}) {
+async function chamar(caminho, { metodo = 'GET', corpo, autenticado = false, tempo = 60000, cabecalhos = {} } = {}) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), tempo);
   try {
@@ -23,6 +23,7 @@ async function chamar(caminho, { metodo = 'GET', corpo, autenticado = false, tem
         Accept: 'application/json',
         ...(corpo ? { 'Content-Type': 'application/json' } : {}),
         ...(autenticado && token ? { Authorization: `Bearer ${token}` } : {}),
+        ...cabecalhos,
       },
       body: corpo ? JSON.stringify(corpo) : undefined,
     });
@@ -110,3 +111,13 @@ export const atualizarPagamento = (id) => autenticada(`/subscriptions/${id}/paym
 export const gerarPix = (id) => autenticada(`/subscriptions/${id}/pix`, { metodo: 'POST' }).then((r) => r.pix);
 export const pagarComCartao = (id) => autenticada(`/subscriptions/${id}/card`, { metodo: 'POST' });
 export const meusPagamentos = () => autenticada('/payments').then((r) => r.data);
+
+// Atendimento (Gestão 3.0.0): histórico de conversas e chamados da própria conta.
+export const meuAtendimento = () => autenticada('/support');
+export const conversaDoHistorico = (id) => autenticada(`/support/conversations/${id}`);
+// Continuar uma conversa neste aparelho: o servidor devolve um código novo (o outro aparelho continua valendo).
+export const continuarConversa = (id) => autenticada(`/support/conversations/${id}/resume`, { metodo: 'POST' });
+export const iniciarConversaCliente = (dados) => autenticada('/support/conversations', { metodo: 'POST', corpo: dados });
+// Conversa começada antes do login passa a ser da conta. O código vai no cabeçalho, nunca na URL.
+export const vincularConversa = (codigo) => autenticada('/support/conversations/claim', { metodo: 'POST', cabecalhos: { 'X-Conversation-Token': codigo } });
+export const abrirChamadoCliente = (dados) => autenticada('/support/tickets', { metodo: 'POST', corpo: dados });

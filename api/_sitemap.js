@@ -13,7 +13,7 @@ export const PAGINAS_FIXAS = [
   { caminho: '/orcamento', atualizadoEm: '2026-11-10' },
   { caminho: '/contato', atualizadoEm: '2026-12-04' },
   { caminho: '/suporte', atualizadoEm: '2026-12-04' },
-  { caminho: '/politica-de-privacidade', atualizadoEm: '2026-12-04' },
+  { caminho: '/politica-de-privacidade', atualizadoEm: '2026-12-06' },
   { caminho: '/termos-de-uso', atualizadoEm: '2026-11-19' },
 ];
 

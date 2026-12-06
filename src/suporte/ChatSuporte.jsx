@@ -4,6 +4,8 @@ import { Bot, Check, CheckCheck, Clock, Headset, Loader2, MessageSquarePlus, Sen
 import Aviso from '../components/ui/Aviso.jsx';
 import { CAMINHO_PRIVACIDADE } from '../data/legal.js';
 import { atualizarContato, enviarMensagem, iniciarConversa, lerConversa, novoNonce, ouvirConversa, pedirAtendente, salvarToken, tokenSalvo } from '../lib/suporte.js';
+import { useClienteSite } from './useClienteSite.js';
+import '../styles/suporte.css';
 
 // =============================================================================
 // Chat do atendimento (página /suporte; na Fase 9 também o botão flutuante do site).
@@ -59,7 +61,7 @@ function Mensagem({ m, assistente }) {
   );
 }
 
-function Inicio({ canal, assistente, aoIniciar }) {
+function Inicio({ canal, assistente, aoIniciar, cliente, contaApi }) {
   const [v, setV] = useState({ mensagem: '', nome: '', email: '', whatsapp: '', consentimento: false });
   const [erros, setErros] = useState({});
   const [erro, setErro] = useState('');
@@ -73,12 +75,18 @@ function Inicio({ canal, assistente, aoIniciar }) {
     if (v.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email.trim())) er.email = 'E-mail inválido.';
     const zap = v.whatsapp.replace(/\D/g, '');
     if (zap && (zap.length < 10 || zap.length > 11)) er.whatsapp = 'Use DDD + número.';
-    if (!v.consentimento) er.consentimento = 'Para conversar, aceite o uso dos dados para o atendimento.';
+    if (!v.consentimento && !cliente) er.consentimento = 'Para conversar, aceite o uso dos dados para o atendimento.';
     setErros(er);
     if (Object.keys(er).length) return;
     setEnviando(true);
     setErro('');
     try {
+      const origem = typeof window !== 'undefined' ? window.location.href.split('#')[0].slice(0, 300) : null;
+      // Cliente logado: a conversa já nasce no histórico da conta (nome e contato vêm do cadastro).
+      if (cliente && contaApi) {
+        aoIniciar(await contaApi.iniciarConversaCliente({ message: v.mensagem.trim(), channel: canal, originUrl: origem, clientNonce: novoNonce() }));
+        return;
+      }
       const r = await iniciarConversa({
         message: v.mensagem.trim(),
         name: v.nome.trim() || null,
@@ -107,7 +115,13 @@ function Inicio({ canal, assistente, aoIniciar }) {
         <label htmlFor="chat-mensagem">Sua mensagem *</label>
         <textarea id="chat-mensagem" rows={3} maxLength={2000} value={v.mensagem} onChange={(e) => set('mensagem', e.target.value)} aria-invalid={Boolean(erros.mensagem || erros.message)} placeholder="Ex.: Vocês fazem cardápio digital?" />
         {(erros.mensagem || erros.message) && <p className="campo__erro">{erros.mensagem || erros.message}</p>}
+        <p className="chat-inicio__aviso">Não envie senhas, dados de cartão ou documentos pelo chat.</p>
       </div>
+      {cliente ? (
+        <p className="chat-inicio__conta">
+          Conectado como <strong>{cliente.name}</strong>: a conversa fica no histórico da sua <Link to="/conta?aba=atendimento">Área do Cliente</Link>.
+        </p>
+      ) : (
       <details className="chat-inicio__contato">
         <summary>Deixar nome e contato (opcional, para a equipe retornar)</summary>
         <div className="form-grade">
@@ -127,13 +141,18 @@ function Inicio({ canal, assistente, aoIniciar }) {
           </div>
         </div>
       </details>
-      <label className={`check${erros.consentimento || erros.consent ? ' check--erro' : ''}`}>
-        <input type="checkbox" checked={v.consentimento} onChange={(e) => set('consentimento', e.target.checked)} />
-        <span>
-          Aceito que esta conversa e os contatos informados sejam guardados para o atendimento. <Link to={CAMINHO_PRIVACIDADE}>Política de Privacidade</Link>
-        </span>
-      </label>
-      {(erros.consentimento || erros.consent) && <p className="campo__erro">{erros.consentimento || erros.consent}</p>}
+      )}
+      {!cliente && (
+        <>
+          <label className={`check${erros.consentimento || erros.consent ? ' check--erro' : ''}`}>
+            <input type="checkbox" checked={v.consentimento} onChange={(e) => set('consentimento', e.target.checked)} />
+            <span>
+              Aceito que esta conversa e os contatos informados sejam guardados para o atendimento. <Link to={CAMINHO_PRIVACIDADE}>Política de Privacidade</Link>
+            </span>
+          </label>
+          {(erros.consentimento || erros.consent) && <p className="campo__erro">{erros.consentimento || erros.consent}</p>}
+        </>
+      )}
       <Aviso>{erro}</Aviso>
       <button type="submit" className="btn btn--primario" disabled={enviando}>
         {enviando ? <Loader2 size={18} className="girando" aria-hidden="true" /> : <Send size={18} aria-hidden="true" />}
@@ -190,6 +209,8 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente = 'Mari
   const [modo, setModo] = useState('off');
   const [pedindo, setPedindo] = useState(false);
   const [humano, setHumano] = useState(humanoInicial);
+  const { cliente, api: contaApi, carregando: identificando } = useClienteSite();
+  const vinculando = useRef(false);
   useEffect(() => {
     if (humanoInicial) setHumano(humanoInicial);
   }, [humanoInicial]);
@@ -276,6 +297,16 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente = 'Mari
     };
   }, [token, carregar, juntar]);
 
+  // Cliente logado com uma conversa começada antes do login: passa para o histórico da conta.
+  useEffect(() => {
+    if (!cliente || !contaApi || !token || !conversa || conversa.identified || vinculando.current) return;
+    vinculando.current = true;
+    contaApi
+      .vincularConversa(token)
+      .then(() => carregar())
+      .catch(() => {});
+  }, [cliente, contaApi, token, conversa, carregar]);
+
   // Rola até a última mensagem.
   const total = mensagens.length;
   useEffect(() => {
@@ -337,7 +368,13 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente = 'Mari
     return (
       <div className="chat">
         <Cabecalho assistente={assistente} situacao="Assistente virtual · online 24 horas" humano={humano} />
-        <Inicio canal={canal} assistente={assistente} aoIniciar={iniciou} />
+        {identificando ? (
+          <p className="chat-carregando">
+            <Loader2 size={18} className="girando" aria-hidden="true" /> Preparando o chat…
+          </p>
+        ) : (
+          <Inicio canal={canal} assistente={assistente} aoIniciar={iniciou} cliente={cliente} contaApi={contaApi} />
+        )}
       </div>
     );
   }

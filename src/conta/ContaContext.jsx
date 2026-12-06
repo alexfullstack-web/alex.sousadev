@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import * as api from './api.js';
+import { salvarToken } from '../lib/suporte.js';
+import { esquecerIdentificacao } from '../suporte/useClienteSite.js';
 
 // Estado da sessão do cliente no site. Ao abrir, tenta recuperar a sessão pelo cookie.
 const Ctx = createContext(null);
@@ -35,17 +37,22 @@ export function ContaProvider({ children }) {
 
   const entrar = useCallback(async (dados) => {
     const c = await api.entrar(dados);
+    esquecerIdentificacao();
     setCliente(c);
     setEstado('logado');
   }, [setCliente]);
   const cadastrar = useCallback(async (dados) => {
     const c = await api.cadastrar(dados);
+    esquecerIdentificacao();
     boasVindasPendente = true;
     setCliente(c);
     setEstado('logado');
   }, [setCliente]);
   const sair = useCallback(async () => {
     await api.sair().catch(() => {});
+    // Computador compartilhado: a conversa de atendimento da conta não fica aberta neste navegador.
+    salvarToken(null);
+    esquecerIdentificacao();
     setCliente(null);
     setEstado('anonimo');
   }, [setCliente]);

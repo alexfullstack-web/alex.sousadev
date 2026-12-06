@@ -1,0 +1,111 @@
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Loader2, MessageCircle, MessagesSquare, X } from 'lucide-react';
+import { linkWhatsapp } from '../data/empresa.js';
+import { statusAtendimento } from '../lib/suporte.js';
+
+// =============================================================================
+// Botão flutuante de atendimento (Gestão 3.0.0, Fase 9) em todas as páginas do site.
+// O chat (e o módulo da área do cliente) só é baixado quando o visitante abre a janela.
+// O WhatsApp continua disponível como opção dentro da janela.
+// Outras partes do site abrem a janela com: window.dispatchEvent(new Event('ast:abrir-chat')).
+// =============================================================================
+const ChatSuporte = lazy(() => import('./ChatSuporte.jsx'));
+
+export const abrirChat = () => window.dispatchEvent(new Event('ast:abrir-chat'));
+
+export default function ChatFlutuante() {
+  const [aberto, setAberto] = useState(false);
+  const [montado, setMontado] = useState(false);
+  const [versao, setVersao] = useState(0);
+  const [humano, setHumano] = useState(null);
+  const botao = useRef(null);
+  const janela = useRef(null);
+
+  const abrir = useCallback(() => {
+    setMontado(true);
+    setAberto(true);
+  }, []);
+  const fechar = useCallback(() => {
+    setAberto(false);
+    botao.current?.focus();
+  }, []);
+
+  // Status da equipe para o ponto no botão: uma consulta quando a página fica ociosa e outra ao abrir.
+  useEffect(() => {
+    const consultar = () => statusAtendimento().then(setHumano).catch(() => {});
+    const t = setTimeout(consultar, 3500);
+    return () => clearTimeout(t);
+  }, []);
+  useEffect(() => {
+    if (aberto) statusAtendimento().then(setHumano).catch(() => {});
+  }, [aberto]);
+
+  // Aberto por outra parte do site (ex.: "Continuar conversa" na Área do Cliente): recarrega o chat.
+  useEffect(() => {
+    const onAbrir = () => {
+      setVersao((v) => v + 1);
+      abrir();
+    };
+    window.addEventListener('ast:abrir-chat', onAbrir);
+    return () => window.removeEventListener('ast:abrir-chat', onAbrir);
+  }, [abrir]);
+
+  useEffect(() => {
+    if (!aberto) return undefined;
+    const onKey = (e) => e.key === 'Escape' && fechar();
+    document.addEventListener('keydown', onKey);
+    janela.current?.focus();
+    return () => document.removeEventListener('keydown', onKey);
+  }, [aberto, fechar]);
+
+  const tom = humano?.status === 'ONLINE' ? 'on' : humano?.status === 'OUT_OF_HOURS' ? 'fora' : 'off';
+  return (
+    <>
+      {montado && (
+        <div
+          ref={janela}
+          className={`chat-janela${aberto ? ' is-aberta' : ''}`}
+          role="dialog"
+          aria-modal="false"
+          aria-label="Atendimento Alex Sousa Tech"
+          aria-hidden={!aberto}
+          tabIndex={-1}
+          inert={!aberto}
+        >
+          <div className="chat-janela__barra">
+            <a href={linkWhatsapp()} target="_blank" rel="noopener noreferrer" className="chat-janela__zap">
+              <MessageCircle size={15} aria-hidden="true" /> Prefere WhatsApp?
+            </a>
+            <button type="button" className="chat-janela__fechar" onClick={fechar} aria-label="Fechar atendimento">
+              <X size={18} />
+            </button>
+          </div>
+          <Suspense
+            fallback={
+              <div className="chat">
+                <p className="chat-carregando">
+                  <Loader2 size={18} className="girando" aria-hidden="true" /> Preparando o chat…
+                </p>
+              </div>
+            }
+          >
+            <ChatSuporte key={versao} canal="SITE_WIDGET" humano={humano} />
+          </Suspense>
+        </div>
+      )}
+      <button
+        ref={botao}
+        type="button"
+        className={`chat-botao${aberto ? ' is-aberto' : ''}`}
+        onClick={() => (aberto ? fechar() : abrir())}
+        aria-expanded={aberto}
+        aria-label={aberto ? 'Fechar atendimento' : 'Abrir atendimento: assistente virtual 24 horas'}
+        title={aberto ? 'Fechar atendimento' : `Atendimento 24 horas${humano ? ` · ${humano.label}` : ''}`}
+      >
+        <span className="chat-botao__pulso" aria-hidden="true" />
+        {aberto ? <X size={24} aria-hidden="true" /> : <MessagesSquare size={24} aria-hidden="true" />}
+        {!aberto && humano && <span className={`chat-botao__ponto chat-botao__ponto--${tom}`} aria-hidden="true" />}
+      </button>
+    </>
+  );
+}
