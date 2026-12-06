@@ -577,3 +577,94 @@
     animation: none;
   }
 }
+
+/* Fase 8: status real do atendimento humano e horários */
+.is-fora .sup-status__ponto {
+  background: var(--alerta);
+}
+
+.is-off .sup-status__ponto {
+  background: var(--texto-4);
+}
+
+.sup-semana,
+.sup-datas {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+  color: var(--texto-2);
+  font-size: 0.88rem;
+}
+
+.sup-semana li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  text-align: right;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+
+.sup-semana li span:first-child {
+  text-align: left;
+  white-space: nowrap;
+}
+
+.sup-semana li.is-hoje {
+  background: var(--vidro-claro);
+  color: var(--texto);
+  font-weight: 600;
+}
+
+.sup-datas li {
+  padding-left: 8px;
+  border-left: 2px solid var(--alerta);
+}
+
+.chat-topo .chat-topo__humano {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  overflow: visible;
+  color: var(--texto);
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.chat-topo__humano--on {
+  background: rgba(34, 201, 139, 0.22);
+}
+
+.chat-topo__humano--off {
+  background: rgba(148, 163, 184, 0.2);
+}
+
+.chat-topo__humano--fora {
+  background: rgba(245, 158, 11, 0.22);
+}
+
+.chat-faixa {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0;
+  padding: 8px 18px;
+  border-bottom: 1px solid var(--linha);
+  background: rgba(245, 158, 11, 0.1);
+  color: var(--texto-2);
+  font-size: 0.82rem;
+}
+
+.chat-faixa svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+@media (max-width: 520px) {
+  .chat-topo .chat-topo__humano {
+    display: none;
+  }
+}

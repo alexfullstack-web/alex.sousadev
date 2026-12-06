@@ -55,6 +55,7 @@ async function pedir(caminho, { metodo = 'GET', corpo, token, tempo = 60000 } = 
 }
 
 export const infoSuporte = () => pedir('/info');
+export const statusAtendimento = () => pedir('/status', { tempo: 15000 });
 export const iniciarConversa = (dados) => pedir('/conversations', { metodo: 'POST', corpo: dados });
 export const lerConversa = (token, depois) => pedir(`/conversations/current${depois ? `?after=${encodeURIComponent(depois)}` : ''}`, { token, tempo: 30000 });
 export const enviarMensagem = (token, body, clientNonce) => pedir('/conversations/current/messages', { metodo: 'POST', corpo: { body, clientNonce }, token });

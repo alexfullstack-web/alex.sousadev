@@ -7,7 +7,7 @@ import Reveal from '../components/Reveal.jsx';
 import Aviso from '../components/ui/Aviso.jsx';
 import { CAMINHO_PRIVACIDADE } from '../data/legal.js';
 import { useSeo } from '../hooks/useSeo.js';
-import { abrirChamado, infoSuporte } from '../lib/suporte.js';
+import { abrirChamado, infoSuporte, statusAtendimento } from '../lib/suporte.js';
 import { entidadesTrilha } from '../seo/schema.js';
 import ChatSuporte from './ChatSuporte.jsx';
 import '../styles/suporte.css';
@@ -170,8 +170,84 @@ function useInfo() {
     infoSuporte()
       .then(setInfo)
       .catch(() => setErro(true));
+    // O status humano muda ao longo do dia (expediente, pausas): confere a cada minuto.
+    const id = setInterval(() => {
+      statusAtendimento()
+        .then((human) => setInfo((i) => (i ? { ...i, human } : i)))
+        .catch(() => {});
+    }, 60000);
+    return () => clearInterval(id);
   }, []);
   return { info, erro };
+}
+
+const TOM_HUMANO = { ONLINE: 'is-on', OFFLINE: 'is-off', OUT_OF_HOURS: 'is-fora' };
+
+function textoHumano(h) {
+  if (!h) return 'carregando…';
+  if (h.status === 'ONLINE') return 'equipe disponível agora para conversar';
+  if (h.status === 'OUT_OF_HOURS') return h.nextOpeningLabel ? `${h.reasonLabel ?? 'fora do expediente'} · volta ${h.nextOpeningLabel}` : (h.reasonLabel ?? 'fora do expediente');
+  return h.reasonLabel ?? 'ninguém da equipe disponível agora';
+}
+
+const faixa = (d) => {
+  if (!d.isOpen) return 'Fechado';
+  const pausas = (d.breaks || []).map((b) => `${b.start}–${b.end}`).join(', ');
+  return `${d.opensAt} às ${d.closesAt}${pausas ? ` (intervalo ${pausas})` : ''}`;
+};
+const dataCurta = (iso) => {
+  const [, m, d] = iso.split('-');
+  return `${d}/${m}`;
+};
+
+function Horarios({ nome, agenda }) {
+  const hoje = new Date().getDay();
+  return (
+    <div className="sup-horarios">
+      <h3>
+        <Clock size={16} aria-hidden="true" /> Horários
+      </h3>
+      <p>
+        <strong>{nome}:</strong> 24 horas, todos os dias.
+      </p>
+      {!agenda?.humanEnabled && agenda ? (
+        <p>
+          <strong>Equipe:</strong> atendimento humano pausado no momento. As mensagens ficam registradas.
+        </p>
+      ) : agenda?.configured ? (
+        <>
+          <p>
+            <strong>Equipe:</strong>
+          </p>
+          <ul className="sup-semana">
+            {[1, 2, 3, 4, 5, 6, 0].map((w) => {
+              const d = agenda.week.find((x) => x.weekday === w);
+              if (!d) return null;
+              return (
+                <li key={w} className={w === hoje ? 'is-hoje' : ''}>
+                  <span>{d.label}</span>
+                  <span>{faixa(d)}</span>
+                </li>
+              );
+            })}
+          </ul>
+          {agenda.upcoming.length > 0 && (
+            <ul className="sup-datas" aria-label="Próximos feriados e exceções">
+              {agenda.upcoming.map((c) => (
+                <li key={c.date}>
+                  <span className="num">{dataCurta(c.date)}</span> {c.label}: {c.isClosed ? 'sem atendimento humano' : `${c.opensAt} às ${c.closesAt}`}
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      ) : (
+        <p>
+          <strong>Equipe:</strong> responde pela fila de atendimento, conforme a disponibilidade.
+        </p>
+      )}
+    </div>
+  );
 }
 
 export default function Suporte() {
@@ -221,24 +297,14 @@ export default function Suporte() {
                 <strong>Assistente virtual</strong> {ligada ? 'online 24 horas, todos os dias' : 'indisponível no momento'}
               </span>
             </li>
-            <li className="is-fila">
+            <li className={TOM_HUMANO[info?.human?.status] ?? 'is-off'} aria-live="polite">
               <span className="sup-status__ponto" aria-hidden="true" />
               <span>
-                <strong>Atendimento humano</strong> {info?.human?.label ?? 'a equipe responde pela fila, por ordem de chegada'}
+                <strong>{info?.human?.label ?? 'Atendimento humano'}</strong> {textoHumano(info?.human)}
               </span>
             </li>
           </ul>
-          <div className="sup-horarios">
-            <h3>
-              <Clock size={16} aria-hidden="true" /> Horários
-            </h3>
-            <p>
-              <strong>{nome}:</strong> 24 horas, todos os dias.
-            </p>
-            <p>
-              <strong>Equipe:</strong> responde pela fila de atendimento. Os horários de atendimento humano serão publicados aqui.
-            </p>
-          </div>
+          <Horarios nome={nome} agenda={info?.schedule} />
           <div className="sup-regras">
             <div>
               <h3>Ela pode</h3>
@@ -268,7 +334,7 @@ export default function Suporte() {
               </div>
             }
           >
-            <ChatSuporte canal="SUPPORT_PAGE" assistente={nome} />
+            <ChatSuporte canal="SUPPORT_PAGE" assistente={nome} humano={info?.human ?? null} />
           </ClientOnly>
           <p className="sup-chat__nota">
             <Lock size={14} aria-hidden="true" /> A conversa fica salva só neste navegador e recebe um protocolo. Respostas automáticas são identificadas como da assistente virtual.

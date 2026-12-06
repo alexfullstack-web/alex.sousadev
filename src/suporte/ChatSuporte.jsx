@@ -180,7 +180,7 @@ function Contato({ token, aoSalvar }) {
   );
 }
 
-export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente = 'Mariana' }) {
+export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente = 'Mariana', humano: humanoInicial = null }) {
   const [token, setToken] = useState(() => tokenSalvo());
   const [conversa, setConversa] = useState(null);
   const [mensagens, setMensagens] = useState([]);
@@ -189,6 +189,10 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente = 'Mari
   const [erro, setErro] = useState('');
   const [modo, setModo] = useState('off');
   const [pedindo, setPedindo] = useState(false);
+  const [humano, setHumano] = useState(humanoInicial);
+  useEffect(() => {
+    if (humanoInicial) setHumano(humanoInicial);
+  }, [humanoInicial]);
   const lista = useRef(null);
   const ultima = useRef(null);
 
@@ -209,6 +213,7 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente = 'Mari
       try {
         const r = await lerConversa(token, completo ? null : ultima.current);
         setConversa(r.conversation);
+        if (r.human) setHumano(r.human);
         if (completo) {
           ultima.current = null;
           setMensagens([]);
@@ -312,6 +317,7 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente = 'Mari
     try {
       const r = await pedirAtendente(token);
       setConversa(r.conversation);
+      if (r.human) setHumano(r.human);
       juntar(r.messages);
     } catch (err) {
       setErro(err.message);
@@ -330,7 +336,7 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente = 'Mari
   if (!token) {
     return (
       <div className="chat">
-        <Cabecalho assistente={assistente} situacao="Assistente virtual · online 24 horas" />
+        <Cabecalho assistente={assistente} situacao="Assistente virtual · online 24 horas" humano={humano} />
         <Inicio canal={canal} assistente={assistente} aoIniciar={iniciou} />
       </div>
     );
@@ -347,10 +353,18 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente = 'Mari
   }
 
   const fechada = conversa?.status === 'CLOSED';
-  const situacao = `${conversa ? SITUACAO[conversa.status] : ''}${conversa?.attendant ? ` com ${conversa.attendant}` : ''}${conversa ? ` · Protocolo ${conversa.protocol}` : ''}`;
+  const naFila = conversa?.status === 'QUEUED';
+  const situacao = `${conversa ? SITUACAO[conversa.status] : ''}${conversa?.attendant ? ` com ${conversa.attendant}` : ''}${naFila && conversa.queuePosition ? ` (${conversa.queuePosition}º na fila)` : ''}${conversa ? ` · Protocolo ${conversa.protocol}` : ''}`;
+  const equipeAgora = humano?.status === 'ONLINE';
   return (
     <div className="chat">
-      <Cabecalho assistente={assistente} situacao={situacao} modo={modo} />
+      <Cabecalho assistente={assistente} situacao={situacao} modo={modo} humano={humano} />
+      {naFila && humano && !equipeAgora && humano.message && (
+        <p className="chat-faixa" role="status">
+          <Clock size={14} aria-hidden="true" /> {humano.status === 'OUT_OF_HOURS' && humano.nextOpeningLabel ? `Equipe fora do horário: volta ${humano.nextOpeningLabel}. ` : 'Equipe indisponível agora. '}
+          Sua mensagem fica registrada e a assistente continua ajudando.
+        </p>
+      )}
       <ol className="chat-lista" ref={lista} aria-label="Mensagens da conversa" aria-live="polite">
         {mensagens.map((m) => (
           <Mensagem key={m.id} m={m} assistente={assistente} />
@@ -380,7 +394,7 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente = 'Mari
       <div className="chat-acoes">
         {conversa?.status === 'BOT' && (
           <button type="button" className="btn btn--fantasma btn--p" onClick={atendente} disabled={pedindo}>
-            <Headset size={16} aria-hidden="true" /> Falar com a equipe
+            <Headset size={16} aria-hidden="true" /> {humano && !equipeAgora ? 'Deixar recado para a equipe' : 'Falar com a equipe'}
           </button>
         )}
         <button type="button" className="btn btn--fantasma btn--p" onClick={novaConversa}>
@@ -391,7 +405,9 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente = 'Mari
   );
 }
 
-function Cabecalho({ assistente, situacao, modo }) {
+const TOM = { ONLINE: 'on', OFFLINE: 'off', OUT_OF_HOURS: 'fora' };
+
+function Cabecalho({ assistente, situacao, modo, humano }) {
   return (
     <header className="chat-topo">
       <span className="chat-topo__avatar" aria-hidden="true">
@@ -401,6 +417,11 @@ function Cabecalho({ assistente, situacao, modo }) {
         <strong>{assistente} — Alex Sousa Tech</strong>
         <span>{situacao}</span>
       </div>
+      {humano && (
+        <span className={`chat-topo__humano chat-topo__humano--${TOM[humano.status]}`} title={humano.message ?? undefined}>
+          {humano.label}
+        </span>
+      )}
       {modo === 'live' && <span className="chat-topo__vivo" title="Atualizando em tempo real" aria-label="Tempo real" />}
     </header>
   );
