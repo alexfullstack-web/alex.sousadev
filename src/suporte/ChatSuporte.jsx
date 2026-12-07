@@ -323,14 +323,14 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente = 'Mari
     setToken(r.token);
   }
 
-  async function enviar(e) {
+  async function enviar(e, sugestao) {
     e?.preventDefault();
-    const body = texto.trim();
+    const body = (sugestao ?? texto).trim();
     if (!body || !token) return;
     const nonce = novoNonce();
     const temp = { id: `tmp-${nonce}`, author: 'VISITOR', body, createdAt: new Date().toISOString(), status: 'enviando' };
     setMensagens((ms) => [...ms, temp]);
-    setTexto('');
+    if (!sugestao) setTexto('');
     try {
       const r = await enviarMensagem(token, body, nonce);
       setMensagens((ms) => ms.filter((m) => m.id !== temp.id));
@@ -407,6 +407,21 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente = 'Mari
           <Mensagem key={m.id} m={m} assistente={assistente} />
         ))}
       </ol>
+      {(() => {
+        // Mariana 2.0: sugestões de resposta da última mensagem da assistente (um toque envia o texto).
+        const ultima = mensagens.at(-1);
+        const sugestoes = ultima?.author === 'BOT' && conversa?.status !== 'CLOSED' ? ultima.quickReplies : null;
+        if (!sugestoes?.length) return null;
+        return (
+          <div className="chat-sugestoes" role="group" aria-label="Sugestões de resposta">
+            {sugestoes.map((q) => (
+              <button key={q} type="button" className="chat-sugestao" onClick={() => enviar(null, q)}>
+                {q}
+              </button>
+            ))}
+          </div>
+        );
+      })()}
       {conversa && !conversa.hasContact && conversa.status === 'QUEUED' && <Contato token={token} aoSalvar={() => carregar()} />}
       <Aviso>{erro}</Aviso>
       <form className="chat-envio" onSubmit={enviar}>
