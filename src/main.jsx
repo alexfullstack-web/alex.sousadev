@@ -15,6 +15,7 @@ import './styles/base.css';
 import './styles/ui.css';
 import './styles/layout.css';
 import './styles/paginas.css';
+import './styles/efeitos.css';
 
 const raiz = document.getElementById('root');
 const app = (

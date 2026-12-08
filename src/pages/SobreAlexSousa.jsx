@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Github, Instagram, Send } from 'lucide-react';
+// M7: o lucide-react 1.x não tem mais ícones de marcas; Instagram e GitHub usam ícones genéricos
+// (câmera e repositório). O nome do serviço continua escrito ao lado.
+import { ArrowRight, Send, Camera as Instagram, FolderGit2 as Github } from 'lucide-react';
 import CtaFinal from '../components/CtaFinal.jsx';
 import Icone from '../components/Icone.jsx';
 import Reveal from '../components/Reveal.jsx';

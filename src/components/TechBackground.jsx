@@ -9,6 +9,7 @@
 //  - pausa com a aba escondida;
 //  - "prefers-reduced-motion": desenha uma vez, parado, sem reagir ao ponteiro.
 import { useEffect, useRef } from 'react';
+import { useEfeitos } from '../efeitos/Efeitos.jsx';
 
 const CORES = ['47, 125, 255', '56, 199, 245', '16, 185, 129'];
 
@@ -36,11 +37,13 @@ function spriteBrilho(cor) {
 
 export default function TechBackground() {
   const ref = useRef(null);
+  // Visitante desligou as animações no rodapé (M3): o fundo fica parado, como no "reduzir movimento".
+  const { animacoes } = useEfeitos();
 
   useEffect(() => {
     const canvas = ref.current;
     const ctx = canvas.getContext('2d', { alpha: true });
-    const reduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduzido = !animacoes || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const brilhos = Object.fromEntries(CORES.map((c) => [c, spriteBrilho(c)]));
     const ponteiro = { x: -9999, y: -9999, ativo: false };
 
@@ -232,7 +235,7 @@ export default function TechBackground() {
       window.removeEventListener('pointermove', aoMoverPonteiro);
       document.documentElement.removeEventListener('pointerleave', aoSairPonteiro);
     };
-  }, []);
+  }, [animacoes]);
 
   return (
     <div className="fundo" aria-hidden="true">

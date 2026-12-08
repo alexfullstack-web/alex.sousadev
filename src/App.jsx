@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Footer from './components/Footer.jsx';
 import Header from './components/Header.jsx';
 import TechBackground from './components/TechBackground.jsx';
+import { CursorHalo, EfeitosProvider } from './efeitos/Efeitos.jsx';
 import ChatFlutuante from './suporte/ChatFlutuante.jsx';
 import { CarregandoPagina } from './components/ui/Carregando.jsx';
 import Home from './pages/Home.jsx';
@@ -59,8 +60,9 @@ export default function App() {
   // Página de assinatura: sem cabeçalho, rodapé nem botão do WhatsApp (foco no documento).
   const telaFocada = areaCliente || pathname.startsWith('/assinar/');
   return (
-    <>
+    <EfeitosProvider>
       <TechBackground />
+      <CursorHalo />
       <a className="pular" href="#conteudo">
         Pular para o conteúdo
       </a>
@@ -101,6 +103,6 @@ export default function App() {
       {!telaFocada && <Footer />}
       {/* Atendimento em todas as páginas, inclusive na Área do Cliente (na /suporte o chat já está na página; na assinatura, não). O WhatsApp fica dentro da janela. */}
       {(!telaFocada || areaCliente) && pathname !== '/suporte' && <ChatFlutuante />}
-    </>
+    </EfeitosProvider>
   );
 }

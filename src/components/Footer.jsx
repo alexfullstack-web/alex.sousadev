@@ -1,6 +1,9 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Github, Instagram, Mail, MessageCircle, Send } from 'lucide-react';
+// M7: o lucide-react 1.x não tem mais ícones de marcas; Instagram e GitHub usam ícones genéricos
+// (câmera e repositório). O nome do serviço continua escrito ao lado.
+import { ArrowUpRight, Mail, MessageCircle, Send, Camera as Instagram, FolderGit2 as Github } from 'lucide-react';
 import { CONTATO, EMPRESA, NAV, SERVICOS, linkWhatsapp } from '../data/empresa.js';
+import { PreferenciasVisuais } from '../efeitos/Efeitos.jsx';
 import { CAMINHO_PRIVACIDADE, CAMINHO_TERMOS } from '../data/legal.js';
 
 const REDES = [
@@ -96,6 +99,7 @@ export default function Footer() {
           © <span suppressHydrationWarning>{ano}</span> {EMPRESA.nome}. Todos os direitos reservados.
         </p>
         <p className="rodape__slogan">{EMPRESA.slogan}</p>
+        <PreferenciasVisuais />
         <nav className="rodape__legal" aria-label="Informações legais">
           <Link to={CAMINHO_PRIVACIDADE}>Política de Privacidade</Link>
           <Link to={CAMINHO_TERMOS}>Termos de Uso</Link>

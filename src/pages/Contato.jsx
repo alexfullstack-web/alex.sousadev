@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Github, Headset, Instagram, Mail, MessageCircle, Send } from 'lucide-react';
+// M7: o lucide-react 1.x não tem mais ícones de marcas; Instagram e GitHub usam ícones genéricos
+// (câmera e repositório). O nome do serviço continua escrito ao lado.
+import { ArrowUpRight, Headset, Mail, MessageCircle, Send, Camera as Instagram, FolderGit2 as Github } from 'lucide-react';
 import PaginaTopo from '../components/PaginaTopo.jsx';
 import Reveal from '../components/Reveal.jsx';
 import Cartao from '../components/ui/Cartao.jsx';

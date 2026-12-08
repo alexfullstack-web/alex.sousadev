@@ -40,6 +40,12 @@
     <script>
       // Abertura só na primeira página da visita (sessionStorage guarda apenas esta marca, nada de sessão).
       try { if (sessionStorage.getItem('ast-abertura')) document.documentElement.classList.add('sem-abertura'); } catch (e) {}
+      // Preferências do visitante (cursor e animações) antes da primeira pintura.
+      try {
+        var e = JSON.parse(localStorage.getItem('ast:efeitos') || '{}');
+        document.documentElement.dataset.cursor = e.cursor === false ? 'sistema' : 'ast';
+        document.documentElement.dataset.animacoes = e.animacoes === false ? 'off' : 'on';
+      } catch (e2) {}
     </script>
     <noscript><style>.revelar { opacity: 1 !important; transform: none !important; } #abertura { display: none !important; }</style></noscript>
   </head>
