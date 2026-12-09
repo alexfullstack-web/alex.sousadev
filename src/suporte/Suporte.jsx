@@ -10,6 +10,7 @@ import { useSeo } from '../hooks/useSeo.js';
 import { abrirChamado, infoSuporte, statusAtendimento } from '../lib/suporte.js';
 import { entidadesTrilha } from '../seo/schema.js';
 import ChatSuporte from './ChatSuporte.jsx';
+import { Avatar, Selo, tomAssistente } from './Perfil.jsx';
 import '../styles/suporte.css';
 
 // Página /suporte — SUPORTE 24 HORAS — ALEX SOUSA TECH (Gestão 3.0.0, Fase 7).
@@ -282,19 +283,26 @@ export default function Suporte() {
       <section className="secao secao--colada sup-grade" aria-label="Conversa com a assistente">
         <Reveal as="aside" className="sup-mariana">
           <div className="sup-mariana__id">
-            <span className="sup-mariana__avatar" aria-hidden="true">
-              <Bot size={28} />
-            </span>
+            {/* Chat 3.0: foto oficial da Mariana (ou o avatar padrão) e o selo de assistente oficial. */}
+            {info?.assistant?.profile ? (
+              <Avatar perfil={info.assistant.profile} tamanho={56} status={tomAssistente(info.assistant.profile)} />
+            ) : (
+              <span className="sup-mariana__avatar" aria-hidden="true">
+                <Bot size={28} />
+              </span>
+            )}
             <div>
               <h2>{nome}</h2>
               <p>{titulo}</p>
+              {info?.assistant?.profile && <Selo perfil={info.assistant.profile} />}
             </div>
           </div>
           <ul className="sup-status" aria-label="Status do atendimento">
             <li className={ligada ? 'is-on' : 'is-off'}>
               <span className="sup-status__ponto" aria-hidden="true" />
               <span>
-                <strong>Assistente virtual</strong> {ligada ? 'online 24 horas, todos os dias' : 'indisponível no momento'}
+                <strong>Assistente virtual</strong>{' '}
+                {ligada ? 'online 24 horas, todos os dias' : info?.assistant?.profile?.status === 'PAUSED' ? 'pausada no momento' : 'indisponível no momento'}
               </span>
             </li>
             <li className={TOM_HUMANO[info?.human?.status] ?? 'is-off'} aria-live="polite">

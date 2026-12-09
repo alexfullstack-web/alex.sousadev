@@ -22,7 +22,7 @@ export function salvarToken(t) {
   }
 }
 
-async function pedir(caminho, { metodo = 'GET', corpo, token, tempo = 60000 } = {}) {
+async function pedir(caminho, { metodo = 'GET', corpo, formulario, token, tempo = 60000 } = {}) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), tempo);
   try {
@@ -34,7 +34,7 @@ async function pedir(caminho, { metodo = 'GET', corpo, token, tempo = 60000 } = 
         ...(corpo ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { 'X-Conversation-Token': token } : {}),
       },
-      body: corpo ? JSON.stringify(corpo) : undefined,
+      body: formulario ?? (corpo ? JSON.stringify(corpo) : undefined),
     });
     const dados = await r.json().catch(() => null);
     if (!r.ok) {
@@ -62,6 +62,28 @@ export const enviarMensagem = (token, body, clientNonce) => pedir('/conversation
 export const pedirAtendente = (token) => pedir('/conversations/current/human', { metodo: 'POST', token });
 export const atualizarContato = (token, dados) => pedir('/conversations/current/contact', { metodo: 'PATCH', corpo: dados, token });
 export const abrirChamado = (dados) => pedir('/tickets', { metodo: 'POST', corpo: dados });
+
+// Chat 3.0
+export const avisarDigitando = (token, state) => pedir('/conversations/current/typing', { metodo: 'POST', corpo: { state }, token, tempo: 8000 });
+export const confirmarEntrega = (token) => pedir('/conversations/current/delivered', { metodo: 'POST', token, tempo: 10000 });
+export const encerrarConversa = (token) => pedir('/conversations/current/close', { metodo: 'POST', token });
+export function enviarImagem(token, arquivo, { legenda, clientNonce }) {
+  const f = new FormData();
+  if (legenda) f.append('caption', legenda);
+  if (clientNonce) f.append('clientNonce', clientNonce);
+  f.append('file', arquivo);
+  return pedir('/conversations/current/attachments', { metodo: 'POST', formulario: f, token, tempo: 90000 });
+}
+
+// Fotos e imagens vêm da API: endereço completo ou relativo (/api/v1/...), completado com a origem da API.
+const ORIGEM_API = (() => {
+  try {
+    return new URL(GESTAO_API_URL).origin;
+  } catch {
+    return '';
+  }
+})();
+export const urlDaApi = (u) => (!u ? null : /^https?:\/\//.test(u) ? u : `${ORIGEM_API}${u}`);
 
 export const novoNonce = () =>
   typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `n${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;

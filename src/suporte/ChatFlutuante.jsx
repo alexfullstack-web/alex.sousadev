@@ -18,13 +18,37 @@ export default function ChatFlutuante() {
   const [montado, setMontado] = useState(false);
   const [versao, setVersao] = useState(0);
   const [humano, setHumano] = useState(null);
+  // Chat 3.0: mensagens novas com a janela fechada (contador no botão, prévia e título da aba).
+  const [naoLidas, setNaoLidas] = useState(0);
+  const [previa, setPrevia] = useState(null);
   const botao = useRef(null);
   const janela = useRef(null);
 
   const abrir = useCallback(() => {
     setMontado(true);
     setAberto(true);
+    setNaoLidas(0);
+    setPrevia(null);
   }, []);
+  const novaMensagem = useCallback((m) => {
+    setNaoLidas((n) => n + 1);
+    const quem = m.sender?.name ?? m.authorName ?? 'Atendimento';
+    setPrevia({ quem, texto: m.body || 'Enviou uma imagem.' });
+  }, []);
+  // Título da aba com o número de mensagens novas, e a prévia some sozinha.
+  useEffect(() => {
+    if (!naoLidas) return undefined;
+    const original = document.title.replace(/^\(\d+\) /, '');
+    document.title = `(${naoLidas}) ${original}`;
+    return () => {
+      document.title = original;
+    };
+  }, [naoLidas]);
+  useEffect(() => {
+    if (!previa) return undefined;
+    const t = setTimeout(() => setPrevia(null), 8000);
+    return () => clearTimeout(t);
+  }, [previa]);
   const fechar = useCallback(() => {
     setAberto(false);
     botao.current?.focus();
@@ -89,9 +113,15 @@ export default function ChatFlutuante() {
               </div>
             }
           >
-            <ChatSuporte key={versao} canal="SITE_WIDGET" humano={humano} />
+            <ChatSuporte key={versao} canal="SITE_WIDGET" humano={humano} visivel={aberto} aoNovaMensagem={novaMensagem} />
           </Suspense>
         </div>
+      )}
+      {!aberto && previa && (
+        <button type="button" className="chat-previa" onClick={abrir} aria-label={`Nova mensagem de ${previa.quem}: abrir atendimento`}>
+          <strong>{previa.quem}</strong>
+          <span>{previa.texto}</span>
+        </button>
       )}
       <button
         ref={botao}
@@ -104,7 +134,12 @@ export default function ChatFlutuante() {
       >
         <span className="chat-botao__pulso" aria-hidden="true" />
         {aberto ? <X size={24} aria-hidden="true" /> : <MessagesSquare size={24} aria-hidden="true" />}
-        {!aberto && humano && <span className={`chat-botao__ponto chat-botao__ponto--${tom}`} aria-hidden="true" />}
+        {!aberto && humano && !naoLidas && <span className={`chat-botao__ponto chat-botao__ponto--${tom}`} aria-hidden="true" />}
+        {!aberto && naoLidas > 0 && (
+          <span className="chat-botao__contador" aria-label={`${naoLidas} mensagem(ns) nova(s)`}>
+            {naoLidas > 9 ? '9+' : naoLidas}
+          </span>
+        )}
       </button>
     </>
   );
