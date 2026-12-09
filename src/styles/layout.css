@@ -22,20 +22,21 @@
   width: 62vmax;
   height: 62vmax;
   border-radius: 50%;
-  filter: blur(80px);
+  /* Fase 10: sem filter: blur(). O degradê radial já é suave; o desfoque de 80px em uma área
+     tão grande era refeito a cada quadro da animação e derrubava a fluidez em máquinas simples. */
   opacity: 0.32;
   will-change: transform;
 }
 .fundo__luz--azul {
   top: -28vmax;
   right: -18vmax;
-  background: radial-gradient(circle, rgba(47, 125, 255, 0.55), transparent 65%);
+  background: radial-gradient(circle, rgba(47, 125, 255, 0.55) 0%, rgba(47, 125, 255, 0.22) 38%, transparent 70%);
   animation: luz-azul 26s ease-in-out infinite alternate;
 }
 .fundo__luz--verde {
   bottom: -32vmax;
   left: -22vmax;
-  background: radial-gradient(circle, rgba(16, 185, 129, 0.4), transparent 65%);
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.4) 0%, rgba(16, 185, 129, 0.16) 38%, transparent 70%);
   animation: luz-verde 32s ease-in-out infinite alternate;
 }
 @keyframes luz-azul {
@@ -567,21 +568,21 @@
 }
 .cta__luz {
   position: absolute;
-  width: 420px;
-  height: 420px;
+  width: 560px;
+  height: 560px;
   border-radius: 50%;
-  filter: blur(60px);
+  /* Fase 10: degradê radial no lugar de filter: blur(60px) (mesmo efeito, sem custo por quadro). */
 }
 .cta__luz--1 {
-  top: -220px;
-  right: -60px;
-  background: rgba(47, 125, 255, 0.45);
+  top: -290px;
+  right: -130px;
+  background: radial-gradient(circle, rgba(47, 125, 255, 0.45) 0%, rgba(47, 125, 255, 0.3) 30%, transparent 70%);
   animation: flutuar 9s ease-in-out infinite;
 }
 .cta__luz--2 {
-  bottom: -260px;
-  left: 10%;
-  background: rgba(16, 185, 129, 0.28);
+  bottom: -330px;
+  left: calc(10% - 70px);
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.28) 0%, rgba(16, 185, 129, 0.18) 30%, transparent 70%);
   animation: flutuar 11s ease-in-out infinite reverse;
 }
 .cta__grade {
