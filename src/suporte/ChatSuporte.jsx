@@ -715,7 +715,9 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente = 'Mari
             ? `${atendenteAtual.role} · Alex Sousa Tech`
             : !conversa
               ? `Assistente virtual · ${perfil?.statusLabel ?? 'Online'}`
-              : `${SITUACAO[conversa.status]}${naFila && conversa.queuePosition ? ` · ${conversa.queuePosition}º na fila` : ''}`
+              : especialista
+                ? (especialista.headline ?? 'Assistente virtual') // Central 24h: "Com a assistente virtual" não serve para o João Pedro
+                : `${SITUACAO[conversa.status]}${naFila && conversa.queuePosition ? ` · ${conversa.queuePosition}º na fila` : ''}`
       }
       protocolo={conversa?.protocol}
       conexao={token ? conexao : null}
