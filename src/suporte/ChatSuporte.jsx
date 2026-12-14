@@ -57,11 +57,22 @@ const mascaraZap = (v) => {
   return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
 };
 
+// Central 24h: além da Mariana, o João Pedro (agendamento) e a Giovana (orçamentos) podem responder.
+// Mensagem do robô escrita por outro assistente traz o perfil dele em m.sender (assistantKey ≠ MARIANA).
+const deOutroAssistente = (m) => m.author === 'BOT' && m.sender?.assistantKey && m.sender.assistantKey !== 'MARIANA';
+const chaveDeQuem = (m) => (m.author === 'AGENT' ? `A:${m.sender?.name}` : m.author === 'BOT' ? `B:${m.sender?.assistantKey ?? 'MARIANA'}` : m.author);
+// Perfil de um assistente que está digitando ("assistant" do evento): o das mensagens dele, ou o básico.
+function perfilDoAssistente(a, mensagens) {
+  if (!a?.key || a.key === 'MARIANA') return null;
+  const ultima = [...mensagens].reverse().find((m) => m.sender?.assistantKey === a.key);
+  return ultima?.sender ?? { kind: 'ASSISTANT', assistantKey: a.key, name: a.name, official: true, avatarUrl: `/api/v1/public/assistants/${a.key.toLowerCase().replace(/_/g, '-')}/avatar` };
+}
+
 // Texto do indicador de digitação (só aparece com um estado real).
 function textoDigitando(d, assistente) {
   if (!d) return null;
   if (d.who === 'AGENT') return `${d.agent?.name ?? 'Atendente'} está digitando`;
-  const nome = assistente?.name ?? 'Mariana';
+  const nome = d.assistant?.name ?? assistente?.name ?? 'Mariana';
   if (d.state === 'preparing') return `${nome} está preparando sua resposta`;
   if (d.state === 'thinking') return `${nome} está pensando`;
   return `${nome} está digitando`;
@@ -474,7 +485,7 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente = 'Mari
       } else if (nome === 'status') carregarRef.current();
       else if (nome === 'read') setMensagens((ms) => ms.map((m) => (m.author === 'VISITOR' && (m.status === 'sent' || m.status === 'delivered') ? { ...m, status: 'read' } : m)));
       else if (nome === 'delivered') setMensagens((ms) => ms.map((m) => (m.author === 'VISITOR' && m.status === 'sent' ? { ...m, status: 'delivered' } : m)));
-      else if (nome === 'typing') setDigitando(d.state === 'idle' ? (t) => (t?.who === d.who ? null : t) : { who: d.who, state: d.state, agent: d.agent ?? null, at: Date.now() });
+      else if (nome === 'typing') setDigitando(d.state === 'idle' ? (t) => (t?.who === d.who ? null : t) : { who: d.who, state: d.state, agent: d.agent ?? null, assistant: d.assistant ?? null, at: Date.now() });
       else if (nome === 'profile' && d.assistant) setPerfil(d.assistant);
       else if (nome === 'agents') carregarRef.current(true);
     };
@@ -673,8 +684,8 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente = 'Mari
     for (const m of mensagens) {
       const d = dia(m.createdAt);
       if (!anterior || dia(anterior.createdAt) !== d) out.push({ tipo: 'dia', id: `dia-${d}`, rotulo: rotuloDia(m.createdAt) });
-      const quem = m.author === 'AGENT' ? `A:${m.sender?.name}` : m.author;
-      const quemAntes = anterior ? (anterior.author === 'AGENT' ? `A:${anterior.sender?.name}` : anterior.author) : null;
+      const quem = chaveDeQuem(m);
+      const quemAntes = anterior ? chaveDeQuem(anterior) : null;
       const primeira = !anterior || quem !== quemAntes || new Date(m.createdAt) - new Date(anterior.createdAt) > 5 * 60000 || dia(anterior.createdAt) !== d;
       out.push({ tipo: 'msg', id: m.id, m, primeira });
       anterior = m;
@@ -685,10 +696,14 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente = 'Mari
   const fechada = conversa?.status === 'CLOSED';
   const naFila = conversa?.status === 'QUEUED';
   const comPessoa = conversa?.status === 'HUMAN' && atendenteAtual;
-  const quemAtende = comPessoa ? atendenteAtual : (perfil ?? { kind: 'ASSISTANT', name: assistente });
+  // Quem está com a conversa agora: pessoa da equipe, ou o assistente que respondeu por último.
+  const ultimaDoRobo = [...mensagens].reverse().find((m) => m.author === 'BOT');
+  const especialista = conversa?.status === 'BOT' && ultimaDoRobo && deOutroAssistente(ultimaDoRobo) ? ultimaDoRobo.sender : null;
+  const quemAtende = comPessoa ? atendenteAtual : (especialista ?? perfil ?? { kind: 'ASSISTANT', name: assistente });
   const equipeAgora = humano?.status === 'ONLINE';
   const indicador = digitando ?? (respondendo ? { who: 'BOT', state: 'thinking' } : null);
   const textoIndicador = textoDigitando(indicador, perfil ?? { name: assistente });
+  const perfilDigitando = perfilDoAssistente(indicador?.assistant, mensagens) ?? perfil ?? { kind: 'ASSISTANT', name: assistente };
 
   const cabecalho = (
     <Cabecalho
@@ -756,14 +771,15 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente = 'Mari
               key={it.id}
               m={it.m}
               primeira={it.primeira}
-              // A Mariana aparece sempre com o perfil atual (foto nova vale para as mensagens antigas também).
-              perfil={it.m.author === 'BOT' ? (perfil ?? it.m.sender) : it.m.sender}
+              // A Mariana aparece sempre com o perfil atual (foto nova vale para as mensagens antigas também);
+              // João Pedro, Giovana etc. com o perfil de quem escreveu.
+              perfil={it.m.author === 'BOT' && !deOutroAssistente(it.m) ? (perfil ?? it.m.sender) : it.m.sender}
               atendente={atendenteAtual}
               aoAbrirImagem={setAmpliada}
             />
           ),
         )}
-        {indicador && <Digitando d={indicador} assistente={perfil ?? { kind: 'ASSISTANT', name: assistente }} />}
+        {indicador && <Digitando d={indicador} assistente={perfilDigitando} />}
       </ol>
       {sugestoes?.length > 0 && (
         <div className="chat-sugestoes" role="group" aria-label="Sugestões de resposta">
