@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { Loader2, MessageCircle, MessagesSquare, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Loader2, Maximize2, MessageCircle, MessagesSquare, X } from 'lucide-react';
 import { linkWhatsapp } from '../data/empresa.js';
 import { statusAtendimento } from '../lib/suporte.js';
 
@@ -100,6 +101,10 @@ export default function ChatFlutuante() {
             <a href={linkWhatsapp()} target="_blank" rel="noopener noreferrer" className="chat-janela__zap">
               <MessageCircle size={15} aria-hidden="true" /> Prefere WhatsApp?
             </a>
+            {/* V7: a mesma conversa na página de mensagens, com os outros contatos. */}
+            <Link to="/mensagens?contato=GERAL" className="chat-janela__zap chat-janela__expandir" onClick={fechar}>
+              <Maximize2 size={14} aria-hidden="true" /> Abrir em Mensagens
+            </Link>
             <button type="button" className="chat-janela__fechar" onClick={fechar} aria-label="Fechar atendimento">
               <X size={18} />
             </button>

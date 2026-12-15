@@ -31,6 +31,7 @@ const Assinar = lazy(() => import('./assinatura/Assinar.jsx'));
 // Suporte 24 horas: conversa com a Mariana (assistente virtual), perguntas frequentes e chamados.
 const Suporte = lazy(() => import('./suporte/Suporte.jsx'));
 const Atendimento = lazy(() => import('./atendimento/Atendimento.jsx'));
+const Mensagens = lazy(() => import('./mensagens/Mensagens.jsx'));
 
 // Links "/pagina#secao": rola até a seção (esperando a página montar); troca de página volta ao topo.
 function Rolagem() {
@@ -60,6 +61,8 @@ export default function App() {
   const areaCliente = pathname === '/conta' || pathname.startsWith('/conta/');
   // Página de assinatura: sem cabeçalho, rodapé nem botão do WhatsApp (foco no documento).
   const telaFocada = areaCliente || pathname.startsWith('/assinar/');
+  // V7: /mensagens é um aplicativo de tela cheia (cabeçalho do site, sem rodapé nem chat flutuante).
+  const telaMensagens = pathname === '/mensagens';
   return (
     <EfeitosProvider>
       <TechBackground />
@@ -85,6 +88,7 @@ export default function App() {
               <Route path="/contato" element={<Contato />} />
               <Route path="/suporte" element={<Suporte />} />
               <Route path="/atendimento" element={<Atendimento />} />
+              <Route path="/mensagens" element={<Mensagens />} />
               <Route path={CAMINHO_PRIVACIDADE} element={<PoliticaPrivacidade />} />
               <Route path={CAMINHO_TERMOS} element={<TermosUso />} />
               {/* Endereço antigo: a Vercel redireciona (308); aqui cobre a navegação interna. */}
@@ -102,9 +106,9 @@ export default function App() {
           </Suspense>
         </div>
       </main>
-      {!telaFocada && <Footer />}
+      {!telaFocada && !telaMensagens && <Footer />}
       {/* Atendimento em todas as páginas, inclusive na Área do Cliente (na /suporte o chat já está na página; na assinatura, não). O WhatsApp fica dentro da janela. */}
-      {(!telaFocada || areaCliente) && pathname !== '/suporte' && <ChatFlutuante />}
+      {(!telaFocada || areaCliente) && pathname !== '/suporte' && !telaMensagens && <ChatFlutuante />}
     </EfeitosProvider>
   );
 }

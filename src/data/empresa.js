@@ -53,6 +53,7 @@ export const MENU = [
     icone: 'atendimento',
     filhos: [
       { to: '/atendimento', rotulo: 'Central de atendimento', texto: 'Agendar, consultar protocolo e falar com a equipe', icone: 'atendimento' },
+      { to: '/mensagens', rotulo: 'Mensagens', texto: 'Converse com cada assistente ou com a equipe', icone: 'mensagens' },
       { to: '/suporte', rotulo: 'Suporte 24 horas', texto: 'Converse agora com a assistente virtual', icone: 'suporte' },
       { to: '/orcamento', rotulo: 'Solicitar orçamento', texto: 'Conte o que você precisa', icone: 'orcamento' },
       { to: '/contato', rotulo: 'Contato', texto: 'WhatsApp, e-mail e redes', icone: 'contato' },

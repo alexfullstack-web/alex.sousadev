@@ -29,7 +29,8 @@ const ICONES = {
   servicos: Layers,
   planos: CreditCard,
   atendimento: Headset,
-  suporte: MessagesSquare,
+  suporte: Headset,
+  mensagens: MessagesSquare,
   orcamento: ClipboardList,
   contato: Mail,
 };
@@ -197,8 +198,8 @@ export default function Header() {
           </ul>
         </nav>
         <div className="topo__acoes">
-          <Link to="/suporte" className="topo__icone" aria-label="Suporte 24 horas" title="Suporte 24 horas">
-            <Headset size={18} strokeWidth={1.9} aria-hidden="true" />
+          <Link to="/mensagens" className="topo__icone" aria-label="Mensagens e suporte" title="Mensagens e suporte">
+            <MessagesSquare size={18} strokeWidth={1.9} aria-hidden="true" />
           </Link>
           <BotaoAparencia className="topo__icone" />
           <Link to="/conta" className="topo__conta" aria-label="Área do cliente">

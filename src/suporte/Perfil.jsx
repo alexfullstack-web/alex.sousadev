@@ -18,10 +18,12 @@ const iniciais = (nome = '') =>
 
 export function Avatar({ perfil, tamanho = 36, status = null, className = '' }) {
   const [falhou, setFalhou] = useState(false);
-  const url = urlDaApi(perfil?.avatarUrl);
-  const humano = perfil?.kind === 'HUMAN';
+  // V7: o contato "Equipe Alex Sousa Tech" usa a marca da empresa.
+  const equipe = perfil?.kind === 'TEAM';
+  const url = equipe ? '/img/site/logo-as.webp' : urlDaApi(perfil?.avatarUrl);
+  const humano = perfil?.kind === 'HUMAN' || equipe;
   return (
-    <span className={`cv-avatar${humano ? ' cv-avatar--humano' : ''} ${className}`} style={{ width: tamanho, height: tamanho }} aria-hidden="true">
+    <span className={`cv-avatar${humano ? ' cv-avatar--humano' : ''}${equipe ? ' cv-avatar--equipe' : ''} ${className}`} style={{ width: tamanho, height: tamanho }} aria-hidden="true">
       {url && !falhou ? (
         <img src={url} alt="" width={tamanho} height={tamanho} loading="lazy" decoding="async" onError={() => setFalhou(true)} />
       ) : (
@@ -37,7 +39,7 @@ export function Avatar({ perfil, tamanho = 36, status = null, className = '' }) 
 // "Assistente oficial" (Mariana) ou "Atendimento humano" (equipe).
 export function Selo({ perfil, compacto = false }) {
   if (!perfil) return null;
-  if (perfil.kind === 'HUMAN') {
+  if (perfil.kind === 'HUMAN' || perfil.kind === 'TEAM') {
     return (
       <span className="cv-selo cv-selo--humano" title="Pessoa da equipe Alex Sousa Tech">
         <Headset size={12} aria-hidden="true" /> {compacto ? 'Equipe' : 'Atendimento humano'}

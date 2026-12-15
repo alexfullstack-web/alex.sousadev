@@ -6,20 +6,43 @@ import { GESTAO_API_URL } from '../config.js';
 const BASE = `${GESTAO_API_URL}/public/support`;
 const CHAVE = 'ast_suporte_conversa_v1';
 
-export function tokenSalvo() {
+// V7 — várias conversas por navegador (uma por contato escolhido em /mensagens). 'GERAL' é o atendimento geral
+// (chat flutuante e /suporte), guardado também na chave antiga para continuar de onde parou.
+const CHAVE_V7 = 'ast_mensagens_v1';
+export const GERAL = 'GERAL';
+export const EVENTO_CONVERSAS = 'ast:conversas';
+
+export function tokensSalvos() {
+  let mapa = {};
   try {
-    return localStorage.getItem(CHAVE);
+    mapa = JSON.parse(localStorage.getItem(CHAVE_V7) || '{}') || {};
+    const antigo = localStorage.getItem(CHAVE);
+    if (antigo && !mapa[GERAL]) mapa[GERAL] = antigo;
+    if (!antigo && mapa[GERAL]) delete mapa[GERAL];
   } catch {
-    return null;
+    /* sem armazenamento */
   }
+  return mapa;
 }
-export function salvarToken(t) {
+export function tokenSalvo(contato = GERAL) {
+  return tokensSalvos()[contato || GERAL] ?? null;
+}
+export function salvarToken(t, contato = GERAL) {
+  const chave = contato || GERAL;
   try {
-    if (t) localStorage.setItem(CHAVE, t);
-    else localStorage.removeItem(CHAVE);
+    const mapa = tokensSalvos();
+    if (t) mapa[chave] = t;
+    else delete mapa[chave];
+    localStorage.setItem(CHAVE_V7, JSON.stringify(mapa));
+    if (chave === GERAL) {
+      if (t) localStorage.setItem(CHAVE, t);
+      else localStorage.removeItem(CHAVE);
+    }
   } catch {
     /* navegador sem armazenamento: a conversa vale só enquanto a página estiver aberta */
   }
+  // Avisa as outras partes da página (chat flutuante, /mensagens); outras abas recebem pelo evento "storage".
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(EVENTO_CONVERSAS, { detail: { contato: chave } }));
 }
 
 async function pedir(caminho, { metodo = 'GET', corpo, formulario, token, tempo = 60000 } = {}) {
@@ -140,3 +163,8 @@ export const agendarReuniao = (dados) => pedir('/booking', { metodo: 'POST', cor
 // A consulta exige o protocolo E o e-mail ou o WhatsApp usado no atendimento (resposta igual para qualquer divergência).
 export const consultarProtocolo = (protocol, contact) => pedir('/lookup', { metodo: 'POST', corpo: { protocol, contact }, tempo: 20000 });
 export const cancelarReuniaoPublica = (protocol, contact, reason) => pedir('/lookup/cancel-meeting', { metodo: 'POST', corpo: { protocol, contact, ...(reason ? { reason } : {}) } });
+
+// V7 — Fase 3: contatos da página /mensagens, resumo das conversas deste navegador e detalhes do atendimento.
+export const listarContatos = () => pedir('/contacts', { tempo: 20000 });
+export const resumirConversas = (tokens) => pedir('/conversations/summaries', { metodo: 'POST', corpo: { tokens }, tempo: 20000 });
+export const detalhesConversa = (token) => pedir('/conversations/current/details', { token, tempo: 20000 });

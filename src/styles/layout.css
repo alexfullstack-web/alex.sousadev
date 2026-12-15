@@ -1603,3 +1603,7 @@ body:has(.topo--aberto) .chat-botao,
 body:has(.topo--aberto) .chat-previa {
   display: none;
 }
+.chat-janela__expandir {
+  margin-left: auto;
+  color: #a9cbff;
+}

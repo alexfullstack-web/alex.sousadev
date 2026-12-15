@@ -1,0 +1,574 @@
+/* V7.0.0 — Fase 3: página /mensagens (aplicativo de mensagens da Alex Sousa Tech). */
+.msg-pagina {
+  position: relative;
+  z-index: 1;
+  padding: calc(var(--topo-altura) + 14px) clamp(10px, 2.4vw, 28px) 14px;
+}
+.msg-app {
+  display: grid;
+  grid-template-columns: minmax(280px, 340px) minmax(0, 1fr) minmax(260px, 320px);
+  gap: 12px;
+  height: calc(100dvh - var(--topo-altura) - 28px);
+  min-height: 520px;
+  max-width: 1600px;
+  margin-inline: auto;
+}
+.msg-app--sem-info {
+  grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+}
+.msg-app--sem-info .msg-info {
+  display: none;
+}
+.msg-app--carregando {
+  display: grid;
+  place-items: center;
+  color: var(--texto-3);
+}
+.msg-lista,
+.msg-conversa,
+.msg-info {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid var(--linha-forte);
+  border-radius: var(--raio-g);
+  background: var(--vidro-forte);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  box-shadow: var(--sombra);
+  overflow: hidden;
+}
+
+/* Coluna 1 */
+.msg-lista__topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 18px 18px 10px;
+}
+.msg-lista__topo h2 {
+  font-size: 1.25rem;
+}
+.msg-lista__topo p {
+  color: var(--texto-3);
+  font-size: 0.84rem;
+}
+.msg-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--grad-marca);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  animation: msg-pulsar 2.4s ease-in-out infinite;
+}
+@keyframes msg-pulsar {
+  50% {
+    box-shadow: 0 0 0 6px rgba(47, 125, 255, 0.15);
+  }
+}
+.msg-busca {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 14px;
+  padding: 0 12px;
+  height: 40px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: rgba(var(--tinta), 0.03);
+  color: var(--texto-3);
+}
+.msg-busca:focus-within {
+  border-color: rgba(47, 125, 255, 0.55);
+}
+.msg-busca input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--texto);
+  font: inherit;
+  font-size: 0.9rem;
+}
+.msg-filtros {
+  display: flex;
+  gap: 6px;
+  padding: 10px 14px;
+  overflow-x: auto;
+}
+.msg-filtros button {
+  flex: none;
+  padding: 5px 11px;
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--texto-2);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--rapido) ease;
+}
+.msg-filtros button:hover {
+  color: var(--texto-forte);
+}
+.msg-filtros button.is-ativo {
+  border-color: transparent;
+  background: linear-gradient(135deg, rgba(47, 125, 255, 0.9), rgba(16, 185, 129, 0.85));
+  color: #fff;
+}
+.msg-contatos {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 4px 8px;
+  overflow-y: auto;
+  list-style: none;
+}
+.msg-contato {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--texto);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--rapido) ease,
+    border-color var(--rapido) ease,
+    transform var(--medio) var(--suave);
+}
+.msg-contato:hover {
+  background: rgba(var(--tinta), 0.04);
+}
+.msg-contato.is-ativo {
+  border-color: rgba(47, 125, 255, 0.4);
+  background: linear-gradient(135deg, rgba(47, 125, 255, 0.16), rgba(16, 185, 129, 0.06));
+}
+.msg-contato:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.msg-contato--esqueleto {
+  height: 66px;
+  margin-bottom: 6px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, rgba(var(--tinta), 0.03), rgba(var(--tinta), 0.08), rgba(var(--tinta), 0.03));
+  background-size: 200% 100%;
+  animation: msg-brilho 1.4s linear infinite;
+}
+@keyframes msg-brilho {
+  to {
+    background-position: -200% 0;
+  }
+}
+.msg-contato__corpo {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 1px;
+}
+.msg-contato__linha {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.msg-contato__linha strong {
+  overflow: hidden;
+  font-family: var(--fonte-titulo);
+  font-size: 0.94rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.msg-contato__linha time {
+  flex: none;
+  color: var(--texto-4);
+  font-size: 0.74rem;
+}
+.msg-contato.tem-nova .msg-contato__linha time {
+  color: var(--verde);
+  font-weight: 700;
+}
+.msg-contato__funcao {
+  overflow: hidden;
+  color: var(--texto-3);
+  font-size: 0.76rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.msg-status {
+  font-style: normal;
+}
+.msg-status--on {
+  color: var(--ok);
+}
+.msg-contato__previa {
+  overflow: hidden;
+  color: var(--texto-2);
+  font-size: 0.83rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.msg-contato.tem-nova .msg-contato__previa {
+  color: var(--texto-forte);
+  font-weight: 600;
+}
+.msg-contato__nao-lidas {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--verde);
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 700;
+  animation: aparecer 0.3s ease both;
+}
+.msg-lista__nota {
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--linha);
+  color: var(--texto-3);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+.msg-vazio {
+  padding: 18px;
+  color: var(--texto-3);
+  font-size: 0.88rem;
+}
+
+/* Coluna 2 */
+.msg-conversa {
+  position: relative;
+}
+.msg-conversa > .chat,
+.msg-conversa .chat {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.msg-conversa__barra {
+  display: contents; /* no desktop só o botão de informações aparece (posicionado no canto) */
+}
+.msg-conversa__quem {
+  display: none;
+}
+.msg-info-botao {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--linha-forte);
+  border-radius: 10px;
+  background: rgba(var(--fundo-rgb), 0.8);
+  color: var(--texto-2);
+  cursor: pointer;
+}
+.msg-info-botao:hover {
+  color: var(--texto-forte);
+}
+.msg-info-botao__celular {
+  display: none;
+}
+.msg-conversa .cv-topo {
+  padding-right: 64px;
+}
+.msg-boas-vindas {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  height: 100%;
+  padding: 32px;
+  text-align: center;
+}
+.msg-boas-vindas h2 {
+  font-size: 1.35rem;
+}
+.msg-boas-vindas p {
+  max-width: 520px;
+  color: var(--texto-2);
+}
+
+/* Coluna 3 */
+.msg-info {
+  gap: 0;
+  overflow-y: auto;
+}
+.msg-info__voltar {
+  display: none;
+}
+.msg-info__perfil {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 24px 18px 18px;
+  text-align: center;
+  border-bottom: 1px solid var(--linha);
+}
+.msg-info__perfil h3 {
+  margin-top: 6px;
+  font-size: 1.1rem;
+}
+.msg-info__perfil > p {
+  color: var(--texto-3);
+  font-size: 0.86rem;
+}
+.msg-info__desc {
+  color: var(--texto-2) !important;
+  font-size: 0.84rem !important;
+  line-height: 1.5;
+}
+.msg-info__bloco {
+  display: grid;
+  gap: 10px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--linha);
+}
+.msg-info__bloco h4 {
+  color: var(--texto-4);
+  font-family: var(--fonte-titulo);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.msg-info__bloco dl {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.msg-info__bloco dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.85rem;
+}
+.msg-info__bloco dt {
+  color: var(--texto-3);
+}
+.msg-info__bloco dd {
+  margin: 0;
+  color: var(--texto);
+  text-align: right;
+}
+.msg-info__quem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.msg-info__vazio {
+  color: var(--texto-3);
+  font-size: 0.84rem;
+}
+.msg-info__itens,
+.msg-info__historico {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.msg-info__itens li {
+  display: flex;
+  gap: 10px;
+  font-size: 0.84rem;
+}
+.msg-info__itens svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--azul-claro);
+}
+.msg-info__itens span,
+.msg-info__historico span {
+  display: grid;
+}
+.msg-info__itens small,
+.msg-info__historico small,
+.msg-info__cliente small {
+  color: var(--texto-3);
+  font-size: 0.78rem;
+}
+.msg-info__cliente small {
+  display: block;
+  margin-top: 2px;
+}
+.msg-info__historico button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--texto);
+  font-size: 0.86rem;
+  text-align: left;
+  cursor: pointer;
+}
+.msg-info__historico button:hover {
+  background: rgba(var(--tinta), 0.04);
+}
+.msg-info__cliente {
+  display: block;
+  font-size: 0.88rem;
+}
+.msg-info__cliente svg {
+  display: inline;
+  vertical-align: -2px;
+  margin-right: 4px;
+  color: var(--verde);
+}
+.msg-info__link {
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+/* Aviso de mensagem nova em outra conversa */
+.msg-aviso {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 60;
+}
+.msg-aviso button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px solid rgba(16, 185, 129, 0.5);
+  border-radius: 999px;
+  background: var(--vidro-forte);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--texto-forte);
+  font-weight: 600;
+  box-shadow: var(--sombra-g);
+  cursor: pointer;
+  animation: surgir 0.4s var(--suave) both;
+}
+
+/* Telas médias: informações por cima da conversa */
+@media (max-width: 1240px) {
+  .msg-app,
+  .msg-app--sem-info {
+    grid-template-columns: minmax(260px, 310px) minmax(0, 1fr);
+  }
+  .msg-info {
+    position: fixed;
+    top: calc(var(--topo-altura) + 14px);
+    right: clamp(10px, 2.4vw, 28px);
+    bottom: 14px;
+    z-index: 20;
+    width: min(320px, 90vw);
+    animation: surgir 0.3s var(--suave) both;
+  }
+}
+
+/* Celular e tablet em pé: uma coluna por vez (lista → conversa → informações) */
+@media (max-width: 899px) {
+  .msg-pagina {
+    padding: calc(var(--topo-altura) + 8px) 8px 8px;
+  }
+  .msg-app,
+  .msg-app--sem-info {
+    grid-template-columns: minmax(0, 1fr);
+    height: calc(100dvh - var(--topo-altura) - 16px);
+  }
+  .msg-app .msg-conversa,
+  .msg-app .msg-info,
+  .msg-app--sem-info .msg-info {
+    display: none;
+  }
+  .msg-app--etapa-conversa .msg-lista,
+  .msg-app--etapa-info .msg-lista,
+  .msg-app--etapa-info .msg-conversa {
+    display: none;
+  }
+  .msg-app--etapa-conversa .msg-conversa {
+    display: flex;
+  }
+  .msg-app--etapa-info .msg-info {
+    position: static;
+    display: flex;
+    width: auto;
+  }
+  .msg-conversa__barra {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--linha);
+  }
+  .msg-conversa__quem {
+    flex: 1; /* o nome já aparece no cabeçalho da conversa: aqui fica só o espaço */
+    font-family: var(--fonte-titulo);
+    font-weight: 600;
+  }
+  .msg-voltar {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 10px;
+    border: 1px solid var(--linha);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--texto);
+    cursor: pointer;
+  }
+  .msg-info-botao {
+    position: static;
+  }
+  .msg-info-botao__desktop {
+    display: none;
+  }
+  .msg-info-botao__celular {
+    display: grid;
+  }
+  .msg-conversa .cv-topo {
+    padding-right: 16px;
+  }
+  .msg-info__voltar {
+    display: inline-flex;
+    margin: 12px 12px 0;
+  }
+  .msg-aviso {
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+  }
+}
+@media (min-width: 900px) {
+  .msg-voltar:not(.msg-info__voltar) {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .msg-badge,
+  .msg-contato--esqueleto {
+    animation: none;
+  }
+}

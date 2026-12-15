@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, CheckCheck, Clock, Copy, Headset, ImagePlus, Loader2, MessageSquarePlus, Send, Wifi, WifiOff, X, XCircle } from 'lucide-react';
+import { Check, CheckCheck, Clock, Copy, Headset, ImagePlus, Loader2, MessageSquarePlus, MessagesSquare, Send, Wifi, WifiOff, X, XCircle } from 'lucide-react';
 import Aviso from '../components/ui/Aviso.jsx';
 import { CAMINHO_PRIVACIDADE } from '../data/legal.js';
 import {
@@ -16,6 +16,7 @@ import {
   novoNonce,
   ouvirConversa,
   pedirAtendente,
+  GERAL,
   salvarToken,
   tokenSalvo,
   urlDaApi,
@@ -60,6 +61,8 @@ const mascaraZap = (v) => {
 // Central 24h: além da Mariana, o João Pedro (agendamento) e a Giovana (orçamentos) podem responder.
 // Mensagem do robô escrita por outro assistente traz o perfil dele em m.sender (assistantKey ≠ MARIANA).
 const deOutroAssistente = (m) => m.author === 'BOT' && m.sender?.assistantKey && m.sender.assistantKey !== 'MARIANA';
+// V7: perfil de quem atende a conversa (o contato escolhido; senão, a Mariana).
+const perfilDe = (c) => c?.contactProfile ?? c?.assistant ?? null;
 const chaveDeQuem = (m) => (m.author === 'AGENT' ? `A:${m.sender?.name}` : m.author === 'BOT' ? `B:${m.sender?.assistantKey ?? 'MARIANA'}` : m.author);
 // Perfil de um assistente que está digitando ("assistant" do evento): o das mensagens dele, ou o básico.
 function perfilDoAssistente(a, mensagens) {
@@ -105,7 +108,7 @@ function BotaoCopiar({ texto }) {
   );
 }
 
-function Mensagem({ m, perfil, primeira, aoAbrirImagem, atendente }) {
+function Mensagem({ m, perfil, primeira, aoAbrirImagem, atendente, aoAbrirContato }) {
   if (m.author === 'SYSTEM') {
     // "Você está conversando com …": apresentação do atendente, com a foto dele.
     if (atendente && m.body.includes('Você está conversando com')) {
@@ -143,6 +146,7 @@ function Mensagem({ m, perfil, primeira, aoAbrirImagem, atendente }) {
           </button>
         )}
         {m.body && <p>{m.body}</p>}
+        {m.offer && <BotaoContato chave={m.offer} aoAbrir={aoAbrirContato} />}
         <span className="cv-balao__meta">
           <time dateTime={m.createdAt} title={`${dia(m.createdAt)} ${hora(m.createdAt)}`}>
             {hora(m.createdAt)}
@@ -152,6 +156,23 @@ function Mensagem({ m, perfil, primeira, aoAbrirImagem, atendente }) {
         <BotaoCopiar texto={m.body} />
       </div>
     </li>
+  );
+}
+
+const NOMES_CONTATO = { MARIANA: 'a Mariana', JOAO_PEDRO: 'o João Pedro', GIOVANA: 'a Giovana', DAVI: 'o Davi', EQUIPE: 'a equipe' };
+// V7: "Conversar com o João Pedro" — abre a conversa individual (em /mensagens ou já na página).
+function BotaoContato({ chave, aoAbrir }) {
+  const rotulo = `Conversar com ${NOMES_CONTATO[chave] ?? 'outro contato'}`;
+  if (aoAbrir)
+    return (
+      <button type="button" className="cv-oferta" onClick={() => aoAbrir(chave)}>
+        <MessagesSquare size={15} aria-hidden="true" /> {rotulo}
+      </button>
+    );
+  return (
+    <Link className="cv-oferta" to={`/mensagens?contato=${chave}`}>
+      <MessagesSquare size={15} aria-hidden="true" /> {rotulo}
+    </Link>
   );
 }
 
@@ -194,7 +215,38 @@ function Ampliada({ url, aoFechar }) {
   );
 }
 
-function BoasVindas({ perfil, assistente }) {
+const ARTIGO = { MARIANA: 'a', GIOVANA: 'a', JOAO_PEDRO: 'o', DAVI: 'o' };
+function BoasVindas({ perfil, assistente, contato = null }) {
+  if (perfil?.kind === 'TEAM') {
+    return (
+      <div className="cv-boasvindas">
+        <Avatar perfil={perfil} tamanho={40} />
+        <div className="cv-balao">
+          <span className="cv-balao__autor">
+            {perfil.name}
+            <Selo perfil={perfil} compacto />
+          </span>
+          <p>Aqui você fala direto com uma pessoa da equipe. {perfil.message || 'Escreva sua mensagem: quem estiver disponível responde por aqui.'}</p>
+        </div>
+      </div>
+    );
+  }
+  if (contato && contato !== 'MARIANA') {
+    return (
+      <div className="cv-boasvindas">
+        <Avatar perfil={perfil} tamanho={40} status={tomAssistente(perfil)} />
+        <div className="cv-balao">
+          <span className="cv-balao__autor">
+            {perfil?.name ?? assistente}
+            <Selo perfil={perfil ?? { kind: 'ASSISTANT' }} compacto />
+          </span>
+          <p>
+            Olá! Eu sou {ARTIGO[contato] ?? 'o'} <strong>{perfil?.name ?? assistente}</strong>, {(perfil?.headline ?? 'assistente virtual').toLowerCase()} da Alex Sousa Tech. Escreva sua mensagem que eu respondo agora.
+          </p>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="cv-boasvindas">
       <Avatar perfil={perfil} tamanho={40} status={tomAssistente(perfil)} />
@@ -212,7 +264,7 @@ function BoasVindas({ perfil, assistente }) {
 }
 
 
-function Inicio({ canal, assistente, perfil, aoIniciar, cliente, contaApi, mensagemInicial = '' }) {
+function Inicio({ canal, assistente, perfil, aoIniciar, cliente, contaApi, mensagemInicial = '', contato = null }) {
   const [v, setV] = useState({ mensagem: String(mensagemInicial || '').slice(0, 2000), nome: '', email: '', whatsapp: '', consentimento: false });
   const [erros, setErros] = useState({});
   const [erro, setErro] = useState('');
@@ -235,7 +287,7 @@ function Inicio({ canal, assistente, perfil, aoIniciar, cliente, contaApi, mensa
       const origem = typeof window !== 'undefined' ? window.location.href.split('#')[0].slice(0, 300) : null;
       // Cliente logado: a conversa já nasce no histórico da conta (nome e contato vêm do cadastro).
       if (cliente && contaApi) {
-        aoIniciar(await contaApi.iniciarConversaCliente({ message: v.mensagem.trim(), channel: canal, originUrl: origem, clientNonce: novoNonce() }));
+        aoIniciar(await contaApi.iniciarConversaCliente({ message: v.mensagem.trim(), channel: canal, originUrl: origem, clientNonce: novoNonce(), ...(contato && { contact: contato }) }));
         return;
       }
       const r = await iniciarConversa({
@@ -245,6 +297,7 @@ function Inicio({ canal, assistente, perfil, aoIniciar, cliente, contaApi, mensa
         phone: zap || null,
         consent: true,
         channel: canal,
+        ...(contato && { contact: contato }),
         originUrl: typeof window !== 'undefined' ? window.location.href.split('#')[0].slice(0, 300) : null,
         clientNonce: novoNonce(),
       });
@@ -259,7 +312,7 @@ function Inicio({ canal, assistente, perfil, aoIniciar, cliente, contaApi, mensa
 
   return (
     <form className="chat-inicio" onSubmit={enviar} noValidate aria-busy={enviando}>
-      <BoasVindas perfil={perfil} assistente={assistente} />
+      <BoasVindas perfil={perfil} assistente={assistente} contato={contato} />
       <div className="campo">
         <label htmlFor="chat-mensagem">Sua mensagem *</label>
         <textarea id="chat-mensagem" rows={3} maxLength={2000} value={v.mensagem} onChange={(e) => set('mensagem', e.target.value)} aria-invalid={Boolean(erros.mensagem || erros.message)} placeholder="Ex.: Vocês fazem cardápio digital?" />
@@ -349,8 +402,13 @@ function Contato({ token, aoSalvar }) {
 }
 
 
-export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente = 'Mariana', humano: humanoInicial = null, visivel = true, aoNovaMensagem = null, mensagemInicial = '' }) {
-  const [token, setToken] = useState(() => tokenSalvo());
+// V7: "contato" = conversa individual escolhida em /mensagens (null = atendimento geral). "perfilContato" vem da
+// lista de contatos; "aoAbrirContato" abre a conversa com outro contato (botão das ofertas).
+export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente: assistenteNome = 'Mariana', humano: humanoInicial = null, visivel = true, aoNovaMensagem = null, mensagemInicial = '', contato = null, perfilContato = null, aoAbrirContato = null }) {
+  const chave = contato || GERAL;
+  const direto = Boolean(contato);
+  const assistente = perfilContato?.name ?? assistenteNome;
+  const [token, setToken] = useState(() => tokenSalvo(chave));
   const [conversa, setConversa] = useState(null);
   const [mensagens, setMensagens] = useState([]);
   const [carregando, setCarregando] = useState(Boolean(token));
@@ -359,7 +417,7 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente = 'Mari
   const [conexao, setConexao] = useState('conectando'); // conectando | live | reconectando | offline
   const [pedindo, setPedindo] = useState(false);
   const [humano, setHumano] = useState(humanoInicial);
-  const [perfil, setPerfil] = useState(null); // perfil atual da Mariana (foto, status)
+  const [perfil, setPerfil] = useState(perfilContato); // perfil atual de quem atende (Mariana ou o contato escolhido)
   const [digitando, setDigitando] = useState(null); // { who, state, agent, at } vindo do servidor
   const [respondendo, setRespondendo] = useState(false); // a mensagem do cliente está sendo respondida
   const [imagem, setImagem] = useState(null); // { arquivo, previa }
@@ -406,7 +464,8 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente = 'Mari
       try {
         const r = await lerConversa(token, completo ? null : ultima.current);
         setConversa(r.conversation);
-        if (r.conversation?.assistant) setPerfil(r.conversation.assistant);
+        const p = perfilDe(r.conversation);
+        if (p) setPerfil(p);
         if (r.human) setHumano(r.human);
         if (completo) {
           ultima.current = null;
@@ -416,7 +475,7 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente = 'Mari
         setErro('');
       } catch (err) {
         if (err.status === 404 || err.status === 401) {
-          salvarToken(null);
+          salvarToken(null, chave);
           setToken(null);
           setConversa(null);
           setMensagens([]);
@@ -436,7 +495,7 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente = 'Mari
 
   // Antes da primeira mensagem: foto e status atuais da Mariana para a tela de boas-vindas.
   useEffect(() => {
-    if (token || perfil) return undefined;
+    if (token || perfil || (direto && contato !== 'MARIANA')) return undefined;
     let ok = true;
     infoSuporte()
       .then((i) => ok && i?.assistant?.profile && setPerfil(i.assistant.profile))
@@ -487,7 +546,7 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente = 'Mari
       else if (nome === 'delivered') setMensagens((ms) => ms.map((m) => (m.author === 'VISITOR' && m.status === 'sent' ? { ...m, status: 'delivered' } : m)));
       else if (nome === 'typing') setDigitando(d.state === 'idle' ? (t) => (t?.who === d.who ? null : t) : { who: d.who, state: d.state, agent: d.agent ?? null, assistant: d.assistant ?? null, at: Date.now() });
       else if (nome === 'profile' && d.assistant) {
-        setPerfil(d.assistant);
+        if (!direto || contato === 'MARIANA') setPerfil(d.assistant);
         // C4: avisa o resto da página (cartão da assistente em /suporte) que o perfil mudou.
         window.dispatchEvent(new CustomEvent('ast:perfil-assistente', { detail: d.assistant }));
       }
@@ -588,12 +647,13 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente = 'Mari
   }
 
   function iniciou(r) {
-    salvarToken(r.token);
+    salvarToken(r.token, chave);
     ultima.current = null;
     setMensagens([]);
     juntar(r.messages);
     setConversa(r.conversation);
-    if (r.conversation?.assistant) setPerfil(r.conversation.assistant);
+    const p = perfilDe(r.conversation);
+    if (p) setPerfil(p);
     setToken(r.token);
   }
 
@@ -636,7 +696,8 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente = 'Mari
       setMensagens((ms) => ms.filter((m) => m.id !== temp.id));
       juntar([{ ...r.message, clientNonce: nonce }, ...(r.replies || [])]);
       setConversa(r.conversation);
-      if (r.conversation?.assistant) setPerfil(r.conversation.assistant);
+      const p = perfilDe(r.conversation);
+      if (p) setPerfil(p);
       if (r.replies?.length && vistoRef.current) setTimeout(() => carregarRef.current(), 600); // lida
       if (anexo) URL.revokeObjectURL(anexo.previa);
     } catch (err) {
@@ -673,7 +734,7 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente = 'Mari
   }
 
   function novaConversa() {
-    salvarToken(null);
+    salvarToken(null, chave);
     setToken(null);
     setConversa(null);
     setMensagens([]);
@@ -739,7 +800,7 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente = 'Mari
             <Loader2 size={18} className="girando" aria-hidden="true" /> Preparando o chat…
           </p>
         ) : (
-          <Inicio canal={canal} assistente={assistente} perfil={perfil} aoIniciar={iniciou} cliente={cliente} contaApi={contaApi} mensagemInicial={mensagemInicial} />
+          <Inicio canal={canal} assistente={assistente} perfil={perfil} aoIniciar={iniciou} cliente={cliente} contaApi={contaApi} mensagemInicial={mensagemInicial} contato={contato} />
         )}
       </div>
     );
@@ -763,7 +824,7 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente = 'Mari
       {naFila && humano && !equipeAgora && humano.message && (
         <p className="chat-faixa" role="status">
           <Clock size={14} aria-hidden="true" /> {humano.status === 'OUT_OF_HOURS' && humano.nextOpeningLabel ? `Equipe fora do horário: volta ${humano.nextOpeningLabel}. ` : 'Equipe indisponível agora. '}
-          Sua mensagem fica registrada e a assistente continua ajudando.
+          {contato === 'EQUIPE' ? 'Sua mensagem fica registrada e a equipe responde aqui assim que voltar.' : 'Sua mensagem fica registrada e a assistente continua ajudando.'}
         </p>
       )}
       <ol className="cv-lista" ref={lista} aria-label="Mensagens da conversa" aria-live="polite" aria-relevant="additions">
@@ -782,6 +843,7 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente = 'Mari
               perfil={it.m.author === 'BOT' && !deOutroAssistente(it.m) ? (perfil ?? it.m.sender) : it.m.sender}
               atendente={atendenteAtual}
               aoAbrirImagem={setAmpliada}
+              aoAbrirContato={aoAbrirContato}
             />
           ),
         )}
