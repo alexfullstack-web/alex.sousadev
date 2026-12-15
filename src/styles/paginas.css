@@ -47,7 +47,7 @@
   padding: 8px 18px 8px 8px;
   border-radius: 18px;
   border: 1px solid var(--linha-forte);
-  background: rgba(10, 20, 38, 0.6);
+  background: rgba(var(--fundo-rgb),  0.6);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
@@ -231,7 +231,7 @@
   width: 44px;
   height: 44px;
   border-radius: 13px;
-  color: #d6e6ff;
+  color: var(--t-azul);
   background: linear-gradient(145deg, rgba(23, 44, 82, 0.95), rgba(9, 17, 34, 0.95));
   border: 1px solid rgba(106, 168, 255, 0.35);
   box-shadow: 0 10px 24px -8px rgba(47, 125, 255, 0.7);
@@ -239,7 +239,7 @@
   animation: girar var(--duracao, 40s) linear infinite reverse;
 }
 .hv__orbita--2 .hv__chip {
-  color: #c9fbe6;
+  color: var(--t-verde);
   border-color: rgba(61, 255, 168, 0.3);
   box-shadow: 0 10px 24px -8px rgba(16, 185, 129, 0.7);
   animation-direction: normal;
@@ -264,7 +264,7 @@
   box-shadow:
     0 0 0 10px rgba(47, 125, 255, 0.05),
     0 0 60px -6px rgba(47, 125, 255, 0.75),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    inset 0 1px 0 rgba(var(--tinta),  0.1);
 }
 .hv__nucleo img {
   width: 78%;
@@ -282,11 +282,11 @@
 .hv__janela {
   position: absolute;
   border-radius: 16px;
-  background: rgba(8, 16, 32, 0.82);
+  background: rgba(var(--fundo-rgb),  0.82);
   border: 1px solid rgba(106, 168, 255, 0.24);
   box-shadow:
     var(--sombra-g),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    inset 0 1px 0 rgba(var(--tinta),  0.06);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
@@ -356,10 +356,10 @@
   color: #c792ea;
 }
 .c-s {
-  color: #5ef0b2;
+  color: var(--t-verde-2);
 }
 .c-v {
-  color: #8cc2ff;
+  color: var(--t-azul-2);
 }
 .c-f {
   color: #5cc8ff;
@@ -496,7 +496,7 @@
   font-family: var(--fonte-titulo);
   font-weight: 600;
   font-size: 1.05rem;
-  color: #fff !important;
+  color: var(--texto-forte) !important;
 }
 
 .tecnologias__lista {
@@ -600,7 +600,7 @@
   font-size: clamp(2.6rem, 6.5vw, 4.6rem);
   font-weight: 700;
   letter-spacing: -0.045em;
-  background: linear-gradient(100deg, #fff 30%, #8fc0ff 70%, #5ef0b2);
+  background: linear-gradient(100deg, #fff 30%, #8fc0ff 70%, var(--t-verde-2));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -628,7 +628,7 @@
   margin-inline: auto;
   padding: 10px;
   border-radius: 30px;
-  background: linear-gradient(160deg, rgba(47, 125, 255, 0.5), rgba(148, 180, 235, 0.08) 45%, rgba(16, 185, 129, 0.45));
+  background: linear-gradient(160deg, rgba(47, 125, 255, 0.5), rgba(var(--linha-rgb),  0.08) 45%, rgba(16, 185, 129, 0.45));
   box-shadow: var(--sombra-g), 0 0 80px -30px rgba(47, 125, 255, 0.8);
 }
 .sobre-topo__moldura picture,
@@ -657,7 +657,7 @@
   gap: 10px;
   padding: 10px 16px 10px 10px;
   border-radius: 16px;
-  background: rgba(8, 16, 32, 0.9);
+  background: rgba(var(--fundo-rgb),  0.9);
   border: 1px solid rgba(106, 168, 255, 0.3);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -739,7 +739,7 @@
   font-weight: 700;
   line-height: 1;
   color: transparent;
-  -webkit-text-stroke: 1px rgba(148, 180, 235, 0.25);
+  -webkit-text-stroke: 1px rgba(var(--linha-rgb),  0.25);
 }
 .servico h2 {
   font-size: 1.25rem;
@@ -760,7 +760,7 @@
   color: var(--verde);
 }
 .servico__beneficio strong {
-  color: #c9fbe6;
+  color: var(--t-verde);
 }
 
 /* --------------------------------------------------------------------------
@@ -774,7 +774,7 @@
   font-size: 1.5rem;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: #fff !important;
+  color: var(--texto-forte) !important;
 }
 .plano__itens {
   display: grid;
@@ -805,7 +805,7 @@
   font-size: 2rem;
   font-weight: 700;
   color: transparent;
-  -webkit-text-stroke: 1px rgba(148, 180, 235, 0.25);
+  -webkit-text-stroke: 1px rgba(var(--linha-rgb),  0.25);
 }
 
 /* --------------------------------------------------------------------------
@@ -1032,7 +1032,7 @@
     color var(--rapido) ease;
 }
 .canal:hover .canal__seta {
-  color: #fff;
+  color: var(--texto-forte);
   transform: translate(3px, -3px);
 }
 
@@ -1084,8 +1084,8 @@
   line-height: 1.4;
 }
 .legal__sumario a:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.05);
+  color: var(--texto-forte);
+  background: rgba(var(--tinta),  0.05);
 }
 .legal__sumario .num {
   color: var(--verde);
@@ -1110,7 +1110,7 @@
   border-radius: 999px;
   background: rgba(47, 125, 255, 0.1);
   border: 1px solid rgba(47, 125, 255, 0.25);
-  color: #a9cbff;
+  color: var(--t-azul-2);
   font-size: 0.84rem;
   font-weight: 600;
 }
@@ -1167,7 +1167,7 @@
 }
 .legal__secao th {
   color: var(--texto);
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(var(--tinta),  0.03);
 }
 @media (max-width: 900px) {
   .legal {
@@ -1233,4 +1233,23 @@
   justify-content: center;
   gap: 12px;
   margin-top: 8px;
+}
+
+/* V7 — tema claro: ilustração do topo (chips das órbitas e janela de código) */
+html[data-tema='claro'] .hv__chip {
+  background: linear-gradient(145deg, #ffffff, #e8f0fb);
+  border-color: rgba(47, 125, 255, 0.35);
+  box-shadow: 0 10px 24px -12px rgba(47, 125, 255, 0.55);
+}
+html[data-tema='claro'] .hv__orbita--2 .hv__chip {
+  border-color: rgba(16, 185, 129, 0.4);
+}
+html[data-tema='claro'] .c-p {
+  color: #8b3fc4;
+}
+html[data-tema='claro'] .c-f {
+  color: #0a7fb8;
+}
+html[data-tema='claro'] .c-t {
+  color: #33445f;
 }

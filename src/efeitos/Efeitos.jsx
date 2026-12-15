@@ -4,21 +4,34 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 const CHAVE_PREF = 'ast:efeitos';
-const Contexto = createContext({ animacoes: true, cursor: true, definir: () => {} });
+// V7: tema (escuro, claro ou automático pelo sistema) e fundo (tecnológico ou minimalista).
+export const TEMAS = ['escuro', 'claro', 'auto'];
+export const FUNDOS = ['tecnologico', 'minimalista'];
+const PADRAO = { animacoes: true, cursor: true, tema: 'escuro', fundo: 'tecnologico' };
+const Contexto = createContext({ ...PADRAO, temaAtivo: 'escuro', definir: () => {} });
 export const useEfeitos = () => useContext(Contexto);
 
 function lerPreferencias() {
   try {
     const p = JSON.parse(localStorage.getItem(CHAVE_PREF) || '{}');
-    return { animacoes: p.animacoes !== false, cursor: p.cursor !== false };
+    return {
+      animacoes: p.animacoes !== false,
+      cursor: p.cursor !== false,
+      tema: TEMAS.includes(p.tema) ? p.tema : PADRAO.tema,
+      fundo: FUNDOS.includes(p.fundo) ? p.fundo : PADRAO.fundo,
+    };
   } catch {
-    return { animacoes: true, cursor: true };
+    return { ...PADRAO };
   }
 }
 
+const sistemaClaro = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: light)').matches;
+const resolverTema = (tema) => (tema === 'auto' ? (sistemaClaro() ? 'claro' : 'escuro') : tema);
+
 export function EfeitosProvider({ children }) {
   // Valores iguais aos da pré-renderização no primeiro render (evita diferença na hidratação).
-  const [pref, setPref] = useState({ animacoes: true, cursor: true });
+  const [pref, setPref] = useState({ ...PADRAO });
+  const [temaAtivo, setTemaAtivo] = useState('escuro');
   // O index.html já aplicou a última escolha antes da pintura: só mexemos no <html> depois de ler tudo.
   const [pronto, setPronto] = useState(false);
 
@@ -38,12 +51,28 @@ export function EfeitosProvider({ children }) {
     const raiz = document.documentElement;
     raiz.dataset.animacoes = pref.animacoes ? 'on' : 'off';
     raiz.dataset.cursor = pref.cursor ? 'ast' : 'sistema';
+    raiz.dataset.fundo = pref.fundo;
+    // Tema: aplica na hora (sem recarregar) e, no automático, acompanha a troca do sistema.
+    const aplicar = () => {
+      const ativo = resolverTema(pref.tema);
+      raiz.dataset.tema = ativo;
+      setTemaAtivo(ativo);
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', ativo === 'claro' ? '#f4f7fc' : '#050a14');
+    };
+    aplicar();
+    if (pref.tema !== 'auto') return undefined;
+    const mq = window.matchMedia('(prefers-color-scheme: light)');
+    mq.addEventListener?.('change', aplicar);
+    return () => mq.removeEventListener?.('change', aplicar);
   }, [pref, pronto]);
 
   const valor = useMemo(
     () => ({
       animacoes: pref.animacoes,
       cursor: pref.cursor,
+      tema: pref.tema,
+      fundo: pref.fundo,
+      temaAtivo,
       definir(chave, v) {
         setPref((atual) => {
           const novo = { ...atual, [chave]: v };
@@ -56,7 +85,7 @@ export function EfeitosProvider({ children }) {
         });
       },
     }),
-    [pref],
+    [pref, temaAtivo],
   );
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
 }

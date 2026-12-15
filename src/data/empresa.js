@@ -32,6 +32,34 @@ export const NAV = [
   { to: '/contato', rotulo: 'Contato' },
 ];
 
+// V7 — menu principal agrupado (o NAV acima continua para o rodapé e as páginas que listam tudo).
+// "icone" é o nome do ícone Lucide usado no Header (mapeado lá).
+export const MENU = [
+  { to: '/', rotulo: 'Início', icone: 'inicio' },
+  {
+    to: '/empresa',
+    rotulo: 'Empresa',
+    icone: 'empresa',
+    filhos: [
+      { to: '/empresa', rotulo: 'A empresa', texto: 'Quem somos, valores e como trabalhamos', icone: 'empresa' },
+      { to: '/sobre-alex-sousa', rotulo: 'Sobre Alex Sousa', texto: 'O fundador e a trajetória', icone: 'pessoa' },
+    ],
+  },
+  { to: '/servicos', rotulo: 'Serviços', icone: 'servicos' },
+  { to: '/planos', rotulo: 'Planos', icone: 'planos' },
+  {
+    to: '/atendimento',
+    rotulo: 'Atendimento',
+    icone: 'atendimento',
+    filhos: [
+      { to: '/atendimento', rotulo: 'Central de atendimento', texto: 'Agendar, consultar protocolo e falar com a equipe', icone: 'atendimento' },
+      { to: '/suporte', rotulo: 'Suporte 24 horas', texto: 'Converse agora com a assistente virtual', icone: 'suporte' },
+      { to: '/orcamento', rotulo: 'Solicitar orçamento', texto: 'Conte o que você precisa', icone: 'orcamento' },
+      { to: '/contato', rotulo: 'Contato', texto: 'WhatsApp, e-mail e redes', icone: 'contato' },
+    ],
+  },
+];
+
 // icone = nome do ícone (ver components/IconeServico.jsx)
 export const SERVICOS = [
   {

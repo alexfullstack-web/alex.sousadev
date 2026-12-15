@@ -8,11 +8,26 @@
   --bg: #050a14;
   --bg-2: #081120;
   --bg-3: #0c172b;
+  --bg-fim: #04080f;
+
+  /* V7 — canais RGB usados em transparências (rgba(var(--x), alfa)): mudam com o tema. */
+  --tinta: 255, 255, 255; /* realces claros sobre o fundo (no tema claro: tinta escura) */
+  --fundo-rgb: 6, 12, 24; /* superfícies escuras translúcidas (no tema claro: brancas) */
+  --linha-rgb: 148, 180, 235;
+  --texto-forte: #ffffff; /* destaque máximo do texto (títulos, hover) */
+
+  /* V7 — textos coloridos sobre o fundo (versões mais escuras no tema claro) */
+  --t-azul: #d6e6ff;
+  --t-azul-2: #a9cbff;
+  --t-verde: #c9fbe6;
+  --t-verde-2: #5ef0b2;
+  --t-erro: #ff98a5;
+  --t-alerta: #ffe2a8;
 
   /* Superfícies translúcidas (glass) */
   --vidro: rgba(14, 26, 48, 0.58);
   --vidro-forte: rgba(12, 22, 42, 0.86);
-  --vidro-claro: rgba(255, 255, 255, 0.035);
+  --vidro-claro: rgba(var(--tinta), 0.035);
 
   /* Linhas */
   --linha: rgba(148, 180, 235, 0.12);
@@ -73,6 +88,60 @@
   --medio: 320ms;
 
   color-scheme: dark;
+}
+
+/* --------------------------------------------------------------------------
+   V7 — Tema claro. Ativado por <html data-tema="claro"> (escolha do visitante, salva neste navegador)
+   ou pelo sistema quando a escolha é "automático". Só as variáveis mudam; os componentes usam variáveis.
+   -------------------------------------------------------------------------- */
+:root[data-tema='claro'] {
+  --bg: #f4f7fc;
+  --bg-2: #eaf0f9;
+  --bg-3: #dfe8f5;
+  --bg-fim: #f7f9fd;
+
+  --tinta: 15, 32, 64;
+  --fundo-rgb: 255, 255, 255;
+  --linha-rgb: 40, 70, 120;
+  --texto-forte: #07111f;
+
+  --vidro: rgba(255, 255, 255, 0.72);
+  --vidro-forte: rgba(255, 255, 255, 0.92);
+
+  --linha: rgba(40, 70, 120, 0.14);
+  --linha-forte: rgba(40, 70, 120, 0.26);
+
+  --texto: #0b1626;
+  --texto-2: #33445f;
+  --texto-3: #52627c;
+  --texto-4: #6f7d93;
+
+  --azul-claro: #1d5bd8;
+  --ciano: #0a8fbf;
+  --neon: #0a9e6a;
+  --cinza: #dfe6f1;
+
+  --ok: #0a8a5f;
+  --alerta: #a76508;
+  --erro: #c8283f;
+  --info: #1d63d8;
+
+  --t-azul: #18366b;
+  --t-azul-2: #1d5bd8;
+  --t-verde: #075c43;
+  --t-verde-2: #057a55;
+  --t-erro: #b42335;
+  --t-alerta: #8a5300;
+
+  --grad-texto: linear-gradient(100deg, #1d5bd8 0%, #2f7dff 40%, #0b9f74 100%);
+  --grad-borda: linear-gradient(135deg, rgba(47, 125, 255, 0.45), rgba(40, 70, 120, 0.1) 45%, rgba(16, 185, 129, 0.4));
+
+  --sombra: 0 18px 44px -24px rgba(20, 40, 80, 0.35);
+  --sombra-g: 0 36px 80px -34px rgba(20, 40, 80, 0.45);
+  --brilho-azul: 0 0 0 1px rgba(47, 125, 255, 0.3), 0 12px 32px -14px rgba(47, 125, 255, 0.45);
+  --brilho-verde: 0 0 0 1px rgba(16, 185, 129, 0.3), 0 12px 32px -14px rgba(16, 185, 129, 0.4);
+
+  color-scheme: light;
 }
 
 /* --------------------------------------------------------------------------

@@ -7,7 +7,7 @@ import Reveal from '../components/Reveal.jsx';
 import Aviso from '../components/ui/Aviso.jsx';
 import { CAMINHO_PRIVACIDADE } from '../data/legal.js';
 import { useSeo } from '../hooks/useSeo.js';
-import { abrirChamado, infoSuporte, statusAtendimento } from '../lib/suporte.js';
+import { abrirChamado, infoSuporte } from '../lib/suporte.js';
 import { entidadesTrilha } from '../seo/schema.js';
 import ChatSuporte from './ChatSuporte.jsx';
 import { Avatar, Selo, tomAssistente } from './Perfil.jsx';
@@ -168,16 +168,33 @@ function useInfo() {
   const [info, setInfo] = useState(null);
   const [erro, setErro] = useState(false);
   useEffect(() => {
-    infoSuporte()
-      .then(setInfo)
-      .catch(() => setErro(true));
-    // O status humano muda ao longo do dia (expediente, pausas): confere a cada minuto.
-    const id = setInterval(() => {
-      statusAtendimento()
-        .then((human) => setInfo((i) => (i ? { ...i, human } : i)))
-        .catch(() => {});
-    }, 60000);
-    return () => clearInterval(id);
+    let ativo = true;
+    let carregou = false;
+    const carregar = () =>
+      infoSuporte()
+        .then((i) => {
+          if (!ativo) return;
+          carregou = true;
+          setInfo(i);
+          setErro(false);
+        })
+        // Falha numa atualização não apaga o que já está na tela; só avisa se nunca carregou.
+        .catch(() => ativo && !carregou && setErro(true));
+    carregar();
+    // C4 (Chat 3.0): o cartão da assistente acompanha o painel sem recarregar a página.
+    // - Com o chat aberto, a troca de foto, nome ou status chega na hora pelo tempo real da conversa.
+    // - Sem chat aberto: confere a cada minuto e quando a pessoa volta para a aba (status humano incluído).
+    const aoMudarPerfil = (e) => setInfo((i) => (i ? { ...i, assistant: { ...i.assistant, profile: e.detail, name: e.detail.name ?? i.assistant.name } } : i));
+    const aoVoltar = () => document.visibilityState === 'visible' && carregar();
+    const id = setInterval(() => document.visibilityState === 'visible' && carregar(), 60000);
+    window.addEventListener('ast:perfil-assistente', aoMudarPerfil);
+    document.addEventListener('visibilitychange', aoVoltar);
+    return () => {
+      ativo = false;
+      clearInterval(id);
+      window.removeEventListener('ast:perfil-assistente', aoMudarPerfil);
+      document.removeEventListener('visibilitychange', aoVoltar);
+    };
   }, []);
   return { info, erro };
 }

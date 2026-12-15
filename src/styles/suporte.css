@@ -233,7 +233,7 @@
   padding: 0 12px;
   border: 1px solid var(--linha-forte);
   border-radius: 10px;
-  background: rgba(5, 11, 22, 0.6);
+  background: rgba(var(--fundo-rgb),  0.6);
   color: var(--texto);
   font: inherit;
 }

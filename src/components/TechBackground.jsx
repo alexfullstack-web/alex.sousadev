@@ -11,7 +11,9 @@
 import { useEffect, useRef } from 'react';
 import { useEfeitos } from '../efeitos/Efeitos.jsx';
 
-const CORES = ['47, 125, 255', '56, 199, 245', '16, 185, 129'];
+const CORES_ESCURO = ['47, 125, 255', '56, 199, 245', '16, 185, 129'];
+// V7: no tema claro as cores ficam mais fortes (o fundo claro "apaga" as transparências) e as linhas mais visíveis.
+const CORES_CLARO = ['29, 91, 216', '10, 143, 191', '8, 150, 100'];
 
 function nivelDoAparelho() {
   const nav = typeof navigator !== 'undefined' ? navigator : {};
@@ -38,10 +40,17 @@ function spriteBrilho(cor) {
 export default function TechBackground() {
   const ref = useRef(null);
   // Visitante desligou as animações no rodapé (M3): o fundo fica parado, como no "reduzir movimento".
-  const { animacoes } = useEfeitos();
+  const { animacoes, temaAtivo, fundo } = useEfeitos();
+  const minimalista = fundo === 'minimalista';
 
   useEffect(() => {
+    // Fundo minimalista: sem partículas (nada roda a cada quadro).
+    if (minimalista) return undefined;
     const canvas = ref.current;
+    if (!canvas) return undefined;
+    const claro = temaAtivo === 'claro';
+    const CORES = claro ? CORES_CLARO : CORES_ESCURO;
+    const forcaLinha = claro ? 0.42 : 0.28;
     const ctx = canvas.getContext('2d', { alpha: true });
     const reduzido = !animacoes || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const brilhos = Object.fromEntries(CORES.map((c) => [c, spriteBrilho(c)]));
@@ -110,7 +119,7 @@ export default function TechBackground() {
           const d2 = dx * dx + dy * dy;
           if (d2 > d2max) continue;
           const forca = 1 - Math.sqrt(d2) / distancia;
-          ctx.strokeStyle = `rgba(${a.p.cor}, ${(forca * 0.28 * (a.p.prof + b.p.prof)) / 2})`;
+          ctx.strokeStyle = `rgba(${a.p.cor}, ${(forca * forcaLinha * (a.p.prof + b.p.prof)) / 2})`;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(b.x, b.y);
@@ -127,7 +136,7 @@ export default function TechBackground() {
           const d = Math.hypot(dx, dy);
           if (d > raio) continue;
           const forca = 1 - d / raio;
-          ctx.strokeStyle = `rgba(106, 168, 255, ${forca * 0.45})`;
+          ctx.strokeStyle = claro ? `rgba(29, 91, 216, ${forca * 0.4})` : `rgba(106, 168, 255, ${forca * 0.45})`;
           ctx.lineWidth = 0.8;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
@@ -235,14 +244,45 @@ export default function TechBackground() {
       window.removeEventListener('pointermove', aoMoverPonteiro);
       document.documentElement.removeEventListener('pointerleave', aoSairPonteiro);
     };
-  }, [animacoes]);
+  }, [animacoes, temaAtivo, minimalista]);
 
   return (
-    <div className="fundo" aria-hidden="true">
+    <div className={`fundo${minimalista ? ' fundo--minimalista' : ''}`} aria-hidden="true">
       <div className="fundo__luz fundo__luz--azul" />
       <div className="fundo__luz fundo__luz--verde" />
       <div className="fundo__grade" />
-      <canvas ref={ref} className="fundo__canvas" />
+      {!minimalista && (
+        <>
+          {/* V7: linhas digitais (trilhas de circuito com pulsos) e formas geométricas em profundidade. */}
+          <svg className="fundo__circuito" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+            <g className="fundo__trilhas">
+              <path d="M-20 140 H260 L320 200 H560" />
+              <path d="M1220 90 H930 L870 150 H700" />
+              <path d="M-20 620 H180 L250 550 H470 L520 600 H640" />
+              <path d="M1220 700 H1010 L950 640 H780" />
+              <path d="M90 -20 V120 L150 180 V320" />
+              <path d="M1110 820 V650 L1050 590 V470" />
+            </g>
+            <g className="fundo__pulsos">
+              <path d="M-20 140 H260 L320 200 H560" />
+              <path d="M1220 90 H930 L870 150 H700" />
+              <path d="M-20 620 H180 L250 550 H470 L520 600 H640" />
+              <path d="M1220 700 H1010 L950 640 H780" />
+            </g>
+            <g className="fundo__nos">
+              <circle cx="560" cy="200" r="4" />
+              <circle cx="700" cy="150" r="4" />
+              <circle cx="640" cy="600" r="4" />
+              <circle cx="780" cy="640" r="4" />
+              <circle cx="150" cy="320" r="3.5" />
+              <circle cx="1050" cy="470" r="3.5" />
+            </g>
+          </svg>
+          <div className="fundo__geo fundo__geo--1" />
+          <div className="fundo__geo fundo__geo--2" />
+          <canvas ref={ref} className="fundo__canvas" />
+        </>
+      )}
       <div className="fundo__vinheta" />
     </div>
   );

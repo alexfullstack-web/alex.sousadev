@@ -486,7 +486,11 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente = 'Mari
       else if (nome === 'read') setMensagens((ms) => ms.map((m) => (m.author === 'VISITOR' && (m.status === 'sent' || m.status === 'delivered') ? { ...m, status: 'read' } : m)));
       else if (nome === 'delivered') setMensagens((ms) => ms.map((m) => (m.author === 'VISITOR' && m.status === 'sent' ? { ...m, status: 'delivered' } : m)));
       else if (nome === 'typing') setDigitando(d.state === 'idle' ? (t) => (t?.who === d.who ? null : t) : { who: d.who, state: d.state, agent: d.agent ?? null, assistant: d.assistant ?? null, at: Date.now() });
-      else if (nome === 'profile' && d.assistant) setPerfil(d.assistant);
+      else if (nome === 'profile' && d.assistant) {
+        setPerfil(d.assistant);
+        // C4: avisa o resto da página (cartão da assistente em /suporte) que o perfil mudou.
+        window.dispatchEvent(new CustomEvent('ast:perfil-assistente', { detail: d.assistant }));
+      }
       else if (nome === 'agents') carregarRef.current(true);
     };
     const conectar = () => {
