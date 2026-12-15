@@ -132,3 +132,11 @@ export function ouvirConversa(token, { aoEvento, aoFalhar }) {
     ctrl.abort();
   };
 }
+
+// Central 24h — Fase 9: área pública de atendimento (sem cadastro).
+export const equipeAtendimento = () => pedir('/team', { tempo: 20000 });
+export const horariosLivres = () => pedir('/booking/slots', { tempo: 20000 });
+export const agendarReuniao = (dados) => pedir('/booking', { metodo: 'POST', corpo: dados });
+// A consulta exige o protocolo E o e-mail ou o WhatsApp usado no atendimento (resposta igual para qualquer divergência).
+export const consultarProtocolo = (protocol, contact) => pedir('/lookup', { metodo: 'POST', corpo: { protocol, contact }, tempo: 20000 });
+export const cancelarReuniaoPublica = (protocol, contact, reason) => pedir('/lookup/cancel-meeting', { metodo: 'POST', corpo: { protocol, contact, ...(reason ? { reason } : {}) } });

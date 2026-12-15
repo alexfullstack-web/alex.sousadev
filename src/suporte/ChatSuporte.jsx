@@ -212,8 +212,8 @@ function BoasVindas({ perfil, assistente }) {
 }
 
 
-function Inicio({ canal, assistente, perfil, aoIniciar, cliente, contaApi }) {
-  const [v, setV] = useState({ mensagem: '', nome: '', email: '', whatsapp: '', consentimento: false });
+function Inicio({ canal, assistente, perfil, aoIniciar, cliente, contaApi, mensagemInicial = '' }) {
+  const [v, setV] = useState({ mensagem: String(mensagemInicial || '').slice(0, 2000), nome: '', email: '', whatsapp: '', consentimento: false });
   const [erros, setErros] = useState({});
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
@@ -349,7 +349,7 @@ function Contato({ token, aoSalvar }) {
 }
 
 
-export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente = 'Mariana', humano: humanoInicial = null, visivel = true, aoNovaMensagem = null }) {
+export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente = 'Mariana', humano: humanoInicial = null, visivel = true, aoNovaMensagem = null, mensagemInicial = '' }) {
   const [token, setToken] = useState(() => tokenSalvo());
   const [conversa, setConversa] = useState(null);
   const [mensagens, setMensagens] = useState([]);
@@ -735,7 +735,7 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente = 'Mari
             <Loader2 size={18} className="girando" aria-hidden="true" /> Preparando o chat…
           </p>
         ) : (
-          <Inicio canal={canal} assistente={assistente} perfil={perfil} aoIniciar={iniciou} cliente={cliente} contaApi={contaApi} />
+          <Inicio canal={canal} assistente={assistente} perfil={perfil} aoIniciar={iniciou} cliente={cliente} contaApi={contaApi} mensagemInicial={mensagemInicial} />
         )}
       </div>
     );

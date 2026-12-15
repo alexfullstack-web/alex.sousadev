@@ -121,3 +121,6 @@ export const iniciarConversaCliente = (dados) => autenticada('/support/conversat
 // Conversa começada antes do login passa a ser da conta. O código vai no cabeçalho, nunca na URL.
 export const vincularConversa = (codigo) => autenticada('/support/conversations/claim', { metodo: 'POST', cabecalhos: { 'X-Conversation-Token': codigo } });
 export const abrirChamadoCliente = (dados) => autenticada('/support/tickets', { metodo: 'POST', corpo: dados });
+// Central 24h — Fase 9: o cliente ativa ou desativa as mensagens de atendimento pelo WhatsApp do cadastro.
+export const consentimentoWhatsapp = () => autenticada('/whatsapp-consent');
+export const definirConsentimentoWhatsapp = (enabled) => autenticada('/whatsapp-consent', { metodo: 'PUT', corpo: { enabled } });

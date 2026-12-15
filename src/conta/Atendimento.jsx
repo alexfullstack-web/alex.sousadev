@@ -175,6 +175,64 @@ function NovoChamado({ aoCriar }) {
   );
 }
 
+// Fase 9: autorização para mensagens de atendimento pelo WhatsApp (confirmação, lembrete e retorno).
+function MensagensWhatsapp() {
+  const [{ carregando, erro, dados }, recarregar] = useCarregar(api.consentimentoWhatsapp);
+  const [salvando, setSalvando] = useState(false);
+  const [falha, setFalha] = useState('');
+  const [atual, setAtual] = useState(null);
+  const estado = atual ?? dados;
+  async function alternar() {
+    setSalvando(true);
+    setFalha('');
+    try {
+      setAtual(await api.definirConsentimentoWhatsapp(!estado.enabled));
+    } catch (e) {
+      setFalha(e.message);
+    } finally {
+      setSalvando(false);
+    }
+  }
+  if (carregando && !estado) return null;
+  if (erro && !estado)
+    return (
+      <Aviso>
+        {erro}{' '}
+        <button type="button" className="link-botao" onClick={recarregar}>
+          Tentar de novo
+        </button>
+      </Aviso>
+    );
+  return (
+    <div className="assinatura historico conta-zap">
+      <div className="assinatura__topo">
+        <h3>
+          <MessageCircle size={18} aria-hidden="true" /> Mensagens pelo WhatsApp
+        </h3>
+        <Selo tom={estado.enabled ? 'ok' : 'neutro'}>{estado.enabled ? 'Ativadas' : 'Desativadas'}</Selo>
+      </div>
+      {estado.hasPhone ? (
+        <p className="painel__dica">
+          {estado.enabled
+            ? `A equipe pode enviar confirmações, lembretes e retornos do atendimento para ${estado.phone}. Você pode desativar quando quiser.`
+            : `Ative para receber confirmações, lembretes e retornos do atendimento no WhatsApp ${estado.phone}. Nada de propaganda.`}
+        </p>
+      ) : (
+        <p className="painel__dica">
+          Cadastre um WhatsApp com DDD em <Link to="/conta">Meus dados</Link> para receber mensagens do atendimento por lá.
+        </p>
+      )}
+      <Aviso>{falha}</Aviso>
+      {estado.hasPhone && (
+        <button type="button" className={`btn ${estado.enabled ? 'btn--contorno' : 'btn--primario'} btn--p`} onClick={alternar} disabled={salvando} aria-pressed={estado.enabled}>
+          {salvando && <Loader2 size={16} className="girando" aria-hidden="true" />}
+          {estado.enabled ? 'Desativar mensagens pelo WhatsApp' : 'Ativar mensagens pelo WhatsApp'}
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function Atendimento() {
   const { cliente } = useConta();
   const [{ carregando, erro, dados }, recarregar] = useCarregar(api.meuAtendimento);
@@ -193,7 +251,12 @@ export function Atendimento() {
         <Link to="/suporte" className="btn btn--contorno">
           Página de suporte
         </Link>
+        <Link to="/atendimento#agendar" className="btn btn--contorno">
+          Agendar reunião
+        </Link>
       </div>
+
+      <MensagensWhatsapp />
 
       <h3 className="historico__titulo">Conversas</h3>
       {carregando && !dados ? (

@@ -30,6 +30,7 @@ const RedefinirSenha = conta('RedefinirSenha');
 const Assinar = lazy(() => import('./assinatura/Assinar.jsx'));
 // Suporte 24 horas: conversa com a Mariana (assistente virtual), perguntas frequentes e chamados.
 const Suporte = lazy(() => import('./suporte/Suporte.jsx'));
+const Atendimento = lazy(() => import('./atendimento/Atendimento.jsx'));
 
 // Links "/pagina#secao": rola até a seção (esperando a página montar); troca de página volta ao topo.
 function Rolagem() {
@@ -83,6 +84,7 @@ export default function App() {
               <Route path="/orcamento" element={<Orcamento />} />
               <Route path="/contato" element={<Contato />} />
               <Route path="/suporte" element={<Suporte />} />
+              <Route path="/atendimento" element={<Atendimento />} />
               <Route path={CAMINHO_PRIVACIDADE} element={<PoliticaPrivacidade />} />
               <Route path={CAMINHO_TERMOS} element={<TermosUso />} />
               {/* Endereço antigo: a Vercel redireciona (308); aqui cobre a navegação interna. */}

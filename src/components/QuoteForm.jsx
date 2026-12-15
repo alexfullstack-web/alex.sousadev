@@ -42,6 +42,7 @@ export default function QuoteForm({ tipoInicial = '' }) {
   const [enviando, setEnviando] = useState(false);
   const [erroGeral, setErroGeral] = useState('');
   const [enviado, setEnviado] = useState(false);
+  const [protocolo, setProtocolo] = useState('');
   const [captcha, setCaptcha] = useState('');
   const [captchaVersao, setCaptchaVersao] = useState(0);
   const inicio = useRef(Date.now()); // o Gestão recusa envios rápidos demais (robôs)
@@ -82,7 +83,7 @@ export default function QuoteForm({ tipoInicial = '' }) {
     setEnviando(true);
     setErroGeral('');
     try {
-      await enviarPedido({
+      const r = await enviarPedido({
         name: v.nome.trim(),
         email: v.email.trim(),
         phone: v.whatsapp,
@@ -100,6 +101,7 @@ export default function QuoteForm({ tipoInicial = '' }) {
         startedAt: inicio.current,
         ...(precisaTurnstile ? { captchaToken: captcha } : {}),
       });
+      setProtocolo(r?.protocol || '');
       setEnviado(true);
     } catch (err) {
       const campos = Object.fromEntries(Object.entries(err.campos || {}).map(([k, msg]) => [CAMPOS_API[k] || k, msg]));
@@ -119,6 +121,12 @@ export default function QuoteForm({ tipoInicial = '' }) {
           <CheckCircle2 size={40} aria-hidden="true" />
         </div>
         <h2>Pedido enviado</h2>
+        {protocolo && (
+          <p className="orc-sucesso__protocolo">
+            Protocolo <strong className="num">{protocolo}</strong>
+            <span>Guarde este número para acompanhar o pedido em <Link to="/atendimento#consultar">Atendimento</Link>.</span>
+          </p>
+        )}
         <p>
           Recebemos o seu pedido. Vamos analisar a necessidade e responder pelo{' '}
           {v.preferencia === 'EMAIL' ? 'e-mail' : v.preferencia === 'PHONE' ? 'telefone' : 'WhatsApp'} informado. Valor e prazo são definidos depois de entender o

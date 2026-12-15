@@ -1157,3 +1157,18 @@ button.cartao__link {
 .historico-form {
   margin-top: 6px;
 }
+
+/* Central 24h — Fase 9: mensagens pelo WhatsApp na área do cliente. */
+.conta-zap {
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
+}
+.conta-zap h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.conta-zap .btn {
+  justify-self: start;
+}

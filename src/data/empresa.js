@@ -28,6 +28,7 @@ export const NAV = [
   { to: '/sobre-alex-sousa', rotulo: 'Sobre' },
   { to: '/servicos', rotulo: 'Serviços' },
   { to: '/planos', rotulo: 'Planos' },
+  { to: '/atendimento', rotulo: 'Atendimento' },
   { to: '/contato', rotulo: 'Contato' },
 ];
 

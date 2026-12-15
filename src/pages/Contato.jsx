@@ -35,8 +35,8 @@ export default function Contato() {
         <Link to="/orcamento" className="btn btn--primario">
           <Send size={18} aria-hidden="true" /> Solicitar orçamento
         </Link>
-        <Link to="/suporte" className="btn btn--contorno">
-          <Headset size={18} aria-hidden="true" /> Suporte 24 horas
+        <Link to="/atendimento" className="btn btn--contorno">
+          <Headset size={18} aria-hidden="true" /> Central de atendimento
         </Link>
       </PaginaTopo>
       <section className="secao secao--colada" aria-label="Canais de contato">

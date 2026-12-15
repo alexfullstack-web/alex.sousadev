@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Bot, CheckCircle2, ChevronDown, Clock, FileText, Headset, Loader2, Lock, MessageCircle, Send, ShieldCheck, Ticket } from 'lucide-react';
 import ClientOnly from '../components/ClientOnly.jsx';
 import PaginaTopo from '../components/PaginaTopo.jsx';
@@ -252,6 +252,9 @@ function Horarios({ nome, agenda }) {
 }
 
 export default function Suporte() {
+  // Fase 9: a página de atendimento pode abrir o chat com uma mensagem pronta (?mensagem=…); o visitante revisa e envia.
+  const [params] = useSearchParams();
+  const mensagemInicial = (params.get('mensagem') || '').slice(0, 500);
   useSeo({
     titulo: 'Suporte 24 horas',
     descricao: 'Suporte 24 horas da Alex Sousa Tech: converse com a Mariana, assistente virtual, tire dúvidas, consulte as perguntas frequentes ou abra um chamado.',
@@ -342,7 +345,7 @@ export default function Suporte() {
               </div>
             }
           >
-            <ChatSuporte canal="SUPPORT_PAGE" assistente={nome} humano={info?.human ?? null} />
+            <ChatSuporte canal="SUPPORT_PAGE" assistente={nome} humano={info?.human ?? null} mensagemInicial={mensagemInicial} />
           </ClientOnly>
           <p className="sup-chat__nota">
             <Lock size={14} aria-hidden="true" /> A conversa fica salva só neste navegador e recebe um protocolo. Respostas automáticas são identificadas como da assistente virtual.
