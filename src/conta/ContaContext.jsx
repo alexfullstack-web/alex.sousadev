@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import * as api from './api.js';
-import { salvarToken } from '../lib/suporte.js';
+import { salvarToken, tokensSalvos } from '../lib/suporte.js';
 import { esquecerIdentificacao } from '../suporte/useClienteSite.js';
 
 // Estado da sessão do cliente no site. Ao abrir, tenta recuperar a sessão pelo cookie.
@@ -50,12 +50,25 @@ export function ContaProvider({ children }) {
   }, [setCliente]);
   const sair = useCallback(async () => {
     await api.sair().catch(() => {});
-    // Computador compartilhado: a conversa de atendimento da conta não fica aberta neste navegador.
+    // Computador compartilhado: nenhuma conversa (geral ou direta, V7) fica aberta neste navegador.
+    for (const contato of Object.keys(tokensSalvos())) salvarToken(null, contato);
     salvarToken(null);
     esquecerIdentificacao();
     setCliente(null);
     setEstado('anonimo');
   }, [setCliente]);
+  // V7: sessão criada fora do formulário (Google): o token já está na API; só guarda o cliente.
+  const entrarComSessao = useCallback(
+    (c, { novo = false } = {}) => {
+      esquecerIdentificacao();
+      if (novo) boasVindasPendente = true;
+      setCliente(c);
+      setEstado('logado');
+    },
+    [setCliente],
+  );
+  // Dados atualizados do servidor (depois de ligar o Google, criar senha…).
+  const recarregar = useCallback(() => api.meusDados().then((c) => (setCliente(c), c)), [setCliente]);
   // Sessão perdida (bloqueio, senha trocada em outro aparelho): volta para o login.
   const perdeuSessao = useCallback(() => {
     api.limparToken();
@@ -63,7 +76,10 @@ export function ContaProvider({ children }) {
     setEstado('anonimo');
   }, [setCliente]);
 
-  const valor = useMemo(() => ({ cliente, setCliente, estado, novaConta, entrar, cadastrar, sair, perdeuSessao }), [cliente, setCliente, estado, novaConta, entrar, cadastrar, sair, perdeuSessao]);
+  const valor = useMemo(
+    () => ({ cliente, setCliente, estado, novaConta, entrar, cadastrar, sair, perdeuSessao, entrarComSessao, recarregar }),
+    [cliente, setCliente, estado, novaConta, entrar, cadastrar, sair, perdeuSessao, entrarComSessao, recarregar],
+  );
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;
 }
 

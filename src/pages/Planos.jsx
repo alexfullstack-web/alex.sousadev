@@ -83,7 +83,7 @@ export default function Planos() {
                   </ul>
                   {p.trialDays > 0 && <p className="campo__dica">Teste grátis de {p.trialDays} dias na primeira contratação.</p>}
                   <div className="cartao__rodape">
-                    <Link to="/conta?aba=assinaturas" className="btn btn--primario btn--bloco" aria-label={`Contratar o plano ${p.name}`}>
+                    <Link to="/conta/assinaturas" className="btn btn--primario btn--bloco" aria-label={`Contratar o plano ${p.name}`}>
                       Contratar <ArrowRight size={17} className="btn__seta" aria-hidden="true" />
                     </Link>
                   </div>
@@ -125,7 +125,7 @@ export default function Planos() {
           <ul className="grade grade--3">
             {plataformas.map((x, i) => (
               <Reveal as="li" key={x.slug} style={{ '--atraso': `${(i % 3) * 80}ms` }}>
-                <Cartao para="/conta?aba=plataformas" rotuloLink={`${x.name}: acessar pela área do cliente`}>
+                <Cartao para="/conta/plataformas" rotuloLink={`${x.name}: acessar pela área do cliente`}>
                   <span className={`icone-caixa${i % 2 ? ' icone-caixa--verde' : ''}`}>
                     {i % 2 ? <LayoutDashboard size={22} strokeWidth={1.75} aria-hidden="true" /> : <AppWindow size={22} strokeWidth={1.75} aria-hidden="true" />}
                   </span>

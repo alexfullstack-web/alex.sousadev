@@ -414,7 +414,6 @@ function AppMensagens() {
       {atual && (
         <InfoAtendimento
           contato={atual}
-          chave={selecionado}
           token={tokens[selecionado]}
           resumo={resumos[selecionado]}
           historico={itens.filter((i) => i.contato.key !== selecionado && (i.resumo || i.conta))}
@@ -435,7 +434,7 @@ function AppMensagens() {
   );
 }
 
-function InfoAtendimento({ contato, chave, token, resumo, historico, cliente, aoAbrir, aoVoltar }) {
+function InfoAtendimento({ contato, token, resumo, historico, cliente, aoAbrir, aoVoltar }) {
   const [detalhes, setDetalhes] = useState(null);
   useEffect(() => {
     if (!token) return setDetalhes(null);

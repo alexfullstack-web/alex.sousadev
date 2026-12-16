@@ -1,17 +1,17 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Bot, CheckCircle2, ChevronDown, Loader2, MessageCircle, MessagesSquare, Send, Ticket, UserRound } from 'lucide-react';
 import Aviso from '../components/ui/Aviso.jsx';
 import { CarregandoTexto } from '../components/ui/Carregando.jsx';
-import { salvarToken } from '../lib/suporte.js';
+import { GERAL, salvarToken } from '../lib/suporte.js';
 import { abrirChat } from '../suporte/ChatFlutuante.jsx';
 import * as api from './api.js';
 import { useCarregar } from './Assinaturas.jsx';
 import { useConta } from './ContaContext.jsx';
 
 // =============================================================================
-// Área do Cliente → Atendimento (Gestão 3.0.0, Fase 9)
-// Histórico das conversas com a assistente virtual e a equipe, e dos chamados, só da própria conta.
+// Área do Cliente → Minhas mensagens e Suporte (Gestão 3.0.0, Fase 9; V7 Fase 4: duas seções do menu).
+// Histórico das conversas (por contato) e dos chamados, só da própria conta. O WhatsApp fica em Configurações.
 // =============================================================================
 
 const TOM_CONVERSA = { BOT: 'info', QUEUED: 'alerta', HUMAN: 'ok', CLOSED: 'neutro' };
@@ -55,6 +55,7 @@ function Mensagens({ id }) {
 }
 
 function Conversa({ c }) {
+  const navigate = useNavigate();
   const [aberta, setAberta] = useState(false);
   const [continuando, setContinuando] = useState(false);
   const [erro, setErro] = useState('');
@@ -63,8 +64,10 @@ function Conversa({ c }) {
     setErro('');
     try {
       const r = await api.continuarConversa(c.id);
-      salvarToken(r.token);
-      abrirChat();
+      // V7: cada contato tem a sua conversa; a geral também abre na página de mensagens.
+      const contato = r.conversation?.contact ?? c.contact ?? GERAL;
+      salvarToken(r.token, contato);
+      navigate(`/mensagens?contato=${contato}`);
     } catch (e) {
       setErro(e.message);
     } finally {
@@ -75,7 +78,8 @@ function Conversa({ c }) {
     <li className="assinatura historico">
       <div className="assinatura__topo">
         <h3>
-          <span className="num">{c.protocol}</span> {c.subject}
+          <span className="num">{c.protocol}</span> {c.contactName ? `${c.contactName} · ` : ''}
+          {c.subject}
         </h3>
         <Selo tom={TOM_CONVERSA[c.status]}>{ROTULO_CONVERSA[c.status]}</Selo>
       </div>
@@ -176,7 +180,7 @@ function NovoChamado({ aoCriar }) {
 }
 
 // Fase 9: autorização para mensagens de atendimento pelo WhatsApp (confirmação, lembrete e retorno).
-function MensagensWhatsapp() {
+export function MensagensWhatsapp() {
   const [{ carregando, erro, dados }, recarregar] = useCarregar(api.consentimentoWhatsapp);
   const [salvando, setSalvando] = useState(false);
   const [falha, setFalha] = useState('');
@@ -219,7 +223,7 @@ function MensagensWhatsapp() {
         </p>
       ) : (
         <p className="painel__dica">
-          Cadastre um WhatsApp com DDD em <Link to="/conta">Meus dados</Link> para receber mensagens do atendimento por lá.
+          Cadastre um WhatsApp com DDD em <Link to="/conta/perfil">Meu perfil</Link> para receber mensagens do atendimento por lá.
         </p>
       )}
       <Aviso>{falha}</Aviso>
@@ -233,34 +237,70 @@ function MensagensWhatsapp() {
   );
 }
 
-export function Atendimento() {
+// Minhas mensagens: as conversas da conta, por contato. Continuar abre a mesma conversa em /mensagens.
+export function MinhasMensagens() {
   const { cliente } = useConta();
   const [{ carregando, erro, dados }, recarregar] = useCarregar(api.meuAtendimento);
   return (
-    <section className="painel__secao" aria-labelledby="atendimento-titulo">
-      <h2 id="atendimento-titulo" className="painel__titulo">
-        Atendimento
+    <section className="painel__secao" aria-labelledby="mensagens-titulo">
+      <h2 id="mensagens-titulo" className="painel__titulo">
+        Minhas mensagens
       </h2>
       <p className="painel__texto">
-        Suas conversas com a assistente virtual e com a equipe, e seus chamados. Tudo o que você começar logado, {cliente.name.split(' ')[0]}, fica guardado aqui.
+        Suas conversas com a Mariana, o João Pedro, a Giovana, o Davi e a equipe. Tudo o que você começar conectado, {cliente.name.split(' ')[0]}, fica guardado aqui e aparece em qualquer aparelho.
       </p>
       <div className="historico__acoes">
-        <button type="button" className="btn btn--primario" onClick={abrirChat}>
-          <MessagesSquare size={18} aria-hidden="true" /> Nova conversa
+        <Link to="/mensagens" className="btn btn--primario">
+          <MessagesSquare size={18} aria-hidden="true" /> Abrir Mensagens
+        </Link>
+        <button type="button" className="btn btn--contorno" onClick={abrirChat}>
+          <MessageCircle size={18} aria-hidden="true" /> Chat rápido
         </button>
-        <Link to="/suporte" className="btn btn--contorno">
-          Página de suporte
+      </div>
+      {carregando && !dados ? (
+        <CarregandoTexto>Carregando suas conversas…</CarregandoTexto>
+      ) : erro ? (
+        <Aviso>
+          {erro}{' '}
+          <button type="button" className="link-botao" onClick={recarregar}>
+            Tentar de novo
+          </button>
+        </Aviso>
+      ) : dados.conversations.length === 0 ? (
+        <p className="painel__texto">Nenhuma conversa ainda. Use “Abrir Mensagens” para escolher com quem falar, 24 horas.</p>
+      ) : (
+        <ul className="assinaturas" aria-label="Conversas">
+          {dados.conversations.map((c) => (
+            <Conversa key={c.id} c={c} />
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+// Suporte: chamados (com protocolo e solução) e atalhos do atendimento.
+export function Suporte() {
+  const [{ carregando, erro, dados }, recarregar] = useCarregar(api.meuAtendimento);
+  return (
+    <section className="painel__secao" aria-labelledby="suporte-titulo">
+      <h2 id="suporte-titulo" className="painel__titulo">
+        Suporte
+      </h2>
+      <p className="painel__texto">Abra um chamado, acompanhe a solução ou fale com a equipe pelo canal que preferir.</p>
+      <div className="historico__acoes">
+        <Link to="/mensagens?contato=EQUIPE" className="btn btn--primario">
+          <UserRound size={18} aria-hidden="true" /> Falar com a equipe
         </Link>
         <Link to="/atendimento#agendar" className="btn btn--contorno">
           Agendar reunião
         </Link>
+        <Link to="/atendimento#consultar" className="btn btn--contorno">
+          Consultar protocolo
+        </Link>
       </div>
-
-      <MensagensWhatsapp />
-
-      <h3 className="historico__titulo">Conversas</h3>
       {carregando && !dados ? (
-        <CarregandoTexto>Carregando seu histórico…</CarregandoTexto>
+        <CarregandoTexto>Carregando seus chamados…</CarregandoTexto>
       ) : erro ? (
         <Aviso>
           {erro}{' '}
@@ -270,18 +310,8 @@ export function Atendimento() {
         </Aviso>
       ) : (
         <>
-          {dados.conversations.length === 0 ? (
-            <p className="painel__texto">Nenhuma conversa ainda. Use “Nova conversa” para falar com a assistente virtual, 24 horas.</p>
-          ) : (
-            <ul className="assinaturas" aria-label="Conversas">
-              {dados.conversations.map((c) => (
-                <Conversa key={c.id} c={c} />
-              ))}
-            </ul>
-          )}
-
           <h3 className="historico__titulo">
-            <Ticket size={18} aria-hidden="true" /> Chamados
+            <Ticket size={18} aria-hidden="true" /> Meus chamados
           </h3>
           {dados.tickets.length === 0 ? (
             <p className="painel__texto">Nenhum chamado aberto.</p>

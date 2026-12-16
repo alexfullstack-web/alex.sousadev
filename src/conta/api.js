@@ -124,3 +124,31 @@ export const abrirChamadoCliente = (dados) => autenticada('/support/tickets', { 
 // Central 24h — Fase 9: o cliente ativa ou desativa as mensagens de atendimento pelo WhatsApp do cadastro.
 export const consentimentoWhatsapp = () => autenticada('/whatsapp-consent');
 export const definirConsentimentoWhatsapp = (enabled) => autenticada('/whatsapp-consent', { metodo: 'PUT', corpo: { enabled } });
+
+// --- V7.0.0 — Fase 4: Entrar com Google e Configurações -------------------------------------------------
+// O site nunca vê o segredo do Google: a API devolve o endereço do Google e grava um cookie que liga o fluxo
+// a este navegador. Depois do Google, a API volta para o site (/conta, ou a tela de conclusão).
+export const provedores = () => chamar('/auth/providers', { tempo: 20000 });
+async function irParaGoogle(r) {
+  if (!r?.url || !/^https?:\/\//.test(r.url)) throw new Error('Não foi possível abrir o Google agora. Tente de novo.');
+  window.location.assign(r.url);
+  return new Promise(() => {}); // a página vai embora
+}
+export const entrarComGoogle = () => chamar('/auth/google/start', { metodo: 'POST' }).then(irParaGoogle);
+export const conectarGoogle = () => autenticada('/me/google/start', { metodo: 'POST' }).then(irParaGoogle);
+export const desconectarGoogle = () => autenticada('/me/google/unlink', { metodo: 'POST' }).then((r) => r.customer);
+export const bilheteGoogle = (ticket) => chamar('/auth/google/ticket', { metodo: 'POST', corpo: { ticket } });
+export async function concluirCadastroGoogle(ticket) {
+  const r = await chamar('/auth/google/complete', { metodo: 'POST', corpo: { ticket, acceptTerms: true } });
+  token = r.accessToken;
+  return r.customer;
+}
+export const enviarCodigoVinculo = (ticket) => chamar('/auth/google/link/code', { metodo: 'POST', corpo: { ticket } });
+export async function confirmarVinculoGoogle(dados) {
+  const r = await chamar('/auth/google/link', { metodo: 'POST', corpo: dados });
+  token = r.accessToken;
+  return r.customer;
+}
+export const minhasSessoes = () => autenticada('/me/sessions').then((r) => r.sessions);
+export const encerrarSessao = (id) => autenticada(`/me/sessions/${id}/revoke`, { metodo: 'POST' });
+export const encerrarOutrasSessoes = () => autenticada('/me/sessions/revoke-others', { metodo: 'POST' });

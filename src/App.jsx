@@ -21,7 +21,10 @@ const NaoEncontrado = lazy(() => import('./pages/NaoEncontrado.jsx'));
 // Área do cliente: um só pedaço de código, carregado só em /conta.
 const conta = (nome) => lazy(() => import('./conta/Paginas.jsx').then((m) => ({ default: m[nome] })));
 const ContaLayout = conta('ContaLayout');
-const MinhaConta = conta('MinhaConta');
+// V7: painel com uma rota por seção, e as telas da volta do Google.
+const Painel = lazy(() => import('./conta/Painel.jsx').then((m) => ({ default: m.Painel })));
+const GoogleConcluir = lazy(() => import('./conta/Google.jsx').then((m) => ({ default: m.GoogleConcluir })));
+const GoogleVincular = lazy(() => import('./conta/Google.jsx').then((m) => ({ default: m.GoogleVincular })));
 const Entrar = conta('Entrar');
 const Cadastro = conta('Cadastro');
 const EsqueciSenha = conta('EsqueciSenha');
@@ -94,11 +97,14 @@ export default function App() {
               {/* Endereço antigo: a Vercel redireciona (308); aqui cobre a navegação interna. */}
               <Route path="/privacidade" element={<Navigate to={CAMINHO_PRIVACIDADE} replace />} />
               <Route path="/conta" element={<ContaLayout />}>
-                <Route index element={<MinhaConta />} />
+                <Route index element={<Painel />} />
                 <Route path="entrar" element={<Entrar />} />
                 <Route path="cadastro" element={<Cadastro />} />
                 <Route path="esqueci-senha" element={<EsqueciSenha />} />
                 <Route path="redefinir-senha" element={<RedefinirSenha />} />
+                <Route path="google/concluir" element={<GoogleConcluir />} />
+                <Route path="google/vincular" element={<GoogleVincular />} />
+                <Route path=":secao" element={<Painel />} />
               </Route>
               <Route path="/assinar/:token" element={<Assinar />} />
               <Route path="*" element={<NaoEncontrado />} />

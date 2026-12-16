@@ -321,7 +321,7 @@ function Inicio({ canal, assistente, perfil, aoIniciar, cliente, contaApi, mensa
       </div>
       {cliente ? (
         <p className="chat-inicio__conta">
-          Conectado como <strong>{cliente.name}</strong>: a conversa fica no histórico da sua <Link to="/conta?aba=atendimento">Área do Cliente</Link>.
+          Conectado como <strong>{cliente.name}</strong>: a conversa fica no histórico da sua <Link to="/conta/mensagens">Área do Cliente</Link>.
         </p>
       ) : (
       <details className="chat-inicio__contato">
