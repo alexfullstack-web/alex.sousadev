@@ -152,3 +152,11 @@ export async function confirmarVinculoGoogle(dados) {
 export const minhasSessoes = () => autenticada('/me/sessions').then((r) => r.sessions);
 export const encerrarSessao = (id) => autenticada(`/me/sessions/${id}/revoke`, { metodo: 'POST' });
 export const encerrarOutrasSessoes = () => autenticada('/me/sessions/revoke-others', { metodo: 'POST' });
+
+// --- V7.0.0 — Fase 5: orçamentos, projetos e documentos (sempre da conta da sessão) ----------------------
+export const meusOrcamentos = () => autenticada('/me/quotes');
+export const orcamento = (tipo, id) => autenticada(`/me/quotes/${tipo}/${id}`).then((r) => r.quote);
+export const pedirVinculoPedido = (protocol) => autenticada('/me/quotes/claim', { metodo: 'POST', corpo: { protocol } });
+export const confirmarVinculoPedido = (claimToken, code) => autenticada('/me/quotes/claim/confirm', { metodo: 'POST', corpo: { claimToken, code } });
+export const meusProjetos = () => autenticada('/me/projects');
+export const documentoCliente = (id) => autenticada(`/me/documents/${id}`).then((r) => r.document);

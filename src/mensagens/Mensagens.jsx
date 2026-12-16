@@ -403,6 +403,7 @@ function AppMensagens() {
                   humano={humano}
                   aoAbrirContato={selecionar}
                   aoNovaMensagem={() => atualizarResumos()}
+                  mensagemInicial={params.get('mensagem') ?? ''}
                 />
               </Suspense>
             )}

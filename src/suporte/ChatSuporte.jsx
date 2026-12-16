@@ -412,7 +412,8 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente: assist
   const [conversa, setConversa] = useState(null);
   const [mensagens, setMensagens] = useState([]);
   const [carregando, setCarregando] = useState(Boolean(token));
-  const [texto, setTexto] = useState('');
+  // V7: assunto vindo de um link (ex.: dúvida sobre um orçamento) já aparece escrito na conversa aberta.
+  const [texto, setTexto] = useState(() => String(mensagemInicial || '').slice(0, 2000));
   const [erro, setErro] = useState('');
   const [conexao, setConexao] = useState('conectando'); // conectando | live | reconectando | offline
   const [pedindo, setPedindo] = useState(false);

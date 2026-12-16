@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Boxes, Copy, CreditCard, ExternalLink, History, Layers, Loader2, MessageCircle, QrCode, Receipt, RefreshCw } from 'lucide-react';
+import { Copy, CreditCard, Layers, Loader2, MessageCircle, QrCode, RefreshCw } from 'lucide-react';
 import { linkWhatsapp } from '../data/empresa.js';
 import Aviso from '../components/ui/Aviso.jsx';
 import { CarregandoTexto } from '../components/ui/Carregando.jsx';
@@ -429,72 +429,7 @@ export function MinhasAssinaturas({ irParaDados }) {
   );
 }
 
-const MOTIVO = {
-  SUBSCRIPTION: 'Liberada pela sua assinatura',
-  TRIAL: 'Liberada no período de teste',
-  GRACE_PERIOD: 'Liberada, mas o pagamento venceu: regularize para não perder o acesso',
-  MANUAL_GRANT: 'Liberada pela Alex Sousa Tech',
-  PAYMENT_REQUIRED: 'Sem acesso: regularize o pagamento para reativar',
-  SUSPENDED: 'Sem acesso: assinatura suspensa. Fale com a gente',
-  AWAITING_PAYMENT: 'Será liberada quando o pagamento for confirmado',
-  ENDED: 'Sem acesso: assinatura encerrada',
-  NO_SUBSCRIPTION: 'Não incluída nos seus planos',
-  NO_ACCESS: 'Sem acesso no momento. Fale com a gente',
-};
-
-export function MinhasPlataformas() {
-  const { cliente } = useConta();
-  const [{ carregando, erro, dados }, recarregar] = useCarregar(api.minhasPlataformas);
-  const lista = dados ?? [];
-  return (
-    <>
-      <h2>Minhas plataformas</h2>
-      {carregando && !dados ? (
-        <Carregando texto="Carregando plataformas..." />
-      ) : erro ? (
-        <Aviso>
-          {erro}{' '}
-          <button type="button" className="link-botao" onClick={recarregar}>
-            Tentar de novo
-          </button>
-        </Aviso>
-      ) : !lista.length ? (
-        <p className="painel__texto">Nenhuma plataforma disponível no momento.</p>
-      ) : (
-        <ul className="plataformas">
-          {lista.map((a) => {
-            const pagar = ['PAYMENT_REQUIRED', 'GRACE_PERIOD'].includes(a.reason);
-            return (
-              <li key={a.platform.slug} className={`plataforma${a.access ? ' plataforma--liberada' : ''}`}>
-                <div className="plataforma__info">
-                  <h3>{a.platform.name}</h3>
-                  {a.platform.description && <p className="painel__dica">{a.platform.description}</p>}
-                  <p className={`plataforma__motivo${pagar ? ' assinatura__situacao--alerta' : ''}`}>
-                    {MOTIVO[a.reason] ?? MOTIVO.NO_ACCESS}
-                    {a.access && a.until && a.reason !== 'GRACE_PERIOD' ? `, até ${data(a.until)}.` : '.'}
-                  </p>
-                </div>
-                <div className="plataforma__acoes">
-                  <Selo tom={a.access ? 'ok' : 'neutro'}>{a.access ? 'Liberada' : 'Sem acesso'}</Selo>
-                  {a.access && a.platform.url && (
-                    <a className="btn btn--contorno btn--p" href={a.platform.url} target="_blank" rel="noopener noreferrer">
-                      Acessar <ExternalLink size={15} aria-hidden="true" />
-                    </a>
-                  )}
-                  {pagar && (
-                    <a className="btn btn--primario btn--p" href={linkWhatsapp(`Olá! Sou ${cliente.name} e quero regularizar o pagamento da plataforma ${a.platform.name}.`)} target="_blank" rel="noopener noreferrer">
-                      <MessageCircle size={16} aria-hidden="true" /> Regularizar
-                    </a>
-                  )}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </>
-  );
-}
+// V7 Fase 5: Minhas plataformas mudou para Orcamentos.jsx (exclusivas, logo e estados reais).
 
 const STATUS_PAGAMENTO = {
   PENDING: { rotulo: 'Aguardando pagamento', tom: 'info' },

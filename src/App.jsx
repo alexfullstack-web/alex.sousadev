@@ -105,6 +105,8 @@ export default function App() {
                 <Route path="google/concluir" element={<GoogleConcluir />} />
                 <Route path="google/vincular" element={<GoogleVincular />} />
                 <Route path=":secao" element={<Painel />} />
+                <Route path=":secao/:id" element={<Painel />} />
+                <Route path=":secao/:tipo/:id" element={<Painel />} />
               </Route>
               <Route path="/assinar/:token" element={<Assinar />} />
               <Route path="*" element={<NaoEncontrado />} />

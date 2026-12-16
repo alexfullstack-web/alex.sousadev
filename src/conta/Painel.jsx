@@ -29,9 +29,10 @@ import {
   Settings,
   ShieldCheck,
   Smartphone,
-  Ticket,
   UserRound,
   X,
+  FileText,
+  FolderKanban,
 } from 'lucide-react';
 import { BotaoAparencia, PainelAparencia } from '../components/Aparencia.jsx';
 import Logo from '../components/Logo.jsx';
@@ -41,9 +42,10 @@ import { CarregandoTexto } from '../components/ui/Carregando.jsx';
 import { useSeo } from '../hooks/useSeo.js';
 import { GERAL, salvarToken } from '../lib/suporte.js';
 import * as api from './api.js';
-import { MeusPagamentos, MinhasAssinaturas, MinhasPlataformas, useCarregar } from './Assinaturas.jsx';
+import { MeusPagamentos, MinhasAssinaturas, useCarregar } from './Assinaturas.jsx';
 import { MensagensWhatsapp, MinhasMensagens, Suporte } from './Atendimento.jsx';
 import { useConta } from './ContaContext.jsx';
+import { DocumentoCliente, MeusOrcamentos, MeusProjetos, MinhasPlataformas, OrcamentoDetalhe } from './Orcamentos.jsx';
 import { AVISOS_GOOGLE, BotaoGoogle, MarcaGoogle, useGoogleDisponivel } from './Google.jsx';
 import { Campo, Carregando, DESTINO, destinoDepoisDeEntrar, mascaraCPF, mascaraTelefone, REGRAS_SENHA, RegrasSenha } from './ui.jsx';
 import '../styles/conta.css';
@@ -52,18 +54,23 @@ import '../styles/conta.css';
 // V7.0.0 — Fase 4: Área do Cliente com menu lateral e endereço próprio para cada seção.
 // /conta (visão geral), /conta/perfil, /conta/plataformas, /conta/assinaturas, /conta/pagamentos,
 // /conta/mensagens, /conta/suporte, /conta/configuracoes. Tudo o que aparece vem do servidor e é só da conta.
-// "Meus orçamentos" e "Meus projetos" entram na Fase 5 (com as permissões no servidor).
+// Fase 5: Meus orçamentos (/conta/orcamentos e /conta/orcamentos/:tipo/:id), Meus projetos e os
+// documentos do cliente (/conta/documentos/:id).
 // =============================================================================
 
 const SECOES = [
   { id: '', rotulo: 'Visão geral', icone: LayoutDashboard },
   { id: 'perfil', rotulo: 'Meu perfil', icone: UserRound },
+  { id: 'orcamentos', rotulo: 'Meus orçamentos', icone: ClipboardList },
+  { id: 'projetos', rotulo: 'Meus projetos', icone: FolderKanban },
   { id: 'plataformas', rotulo: 'Minhas plataformas', icone: Boxes },
   { id: 'assinaturas', rotulo: 'Minhas assinaturas', icone: Repeat },
   { id: 'pagamentos', rotulo: 'Meus pagamentos', icone: Receipt },
   { id: 'mensagens', rotulo: 'Minhas mensagens', icone: MessagesSquare },
   { id: 'suporte', rotulo: 'Suporte', icone: Headset },
   { id: 'configuracoes', rotulo: 'Configurações', icone: Settings },
+  // Fora do menu: documento do cliente (aberto a partir de um orçamento ou projeto).
+  { id: 'documentos', rotulo: 'Documento', icone: FileText, oculta: true },
 ];
 // Endereços antigos (/conta?aba=…) continuam funcionando.
 const ABAS_ANTIGAS = { painel: '', perfil: 'perfil', dados: 'perfil', senha: 'configuracoes', contato: 'suporte', atendimento: 'mensagens', assinaturas: 'assinaturas', plataformas: 'plataformas', pagamentos: 'pagamentos' };
@@ -123,7 +130,7 @@ function Selos({ cliente }) {
 // ---------------------------------------------------------------------------
 export function Painel() {
   const { estado, cliente, sair, novaConta } = useConta();
-  const { secao = '' } = useParams();
+  const { secao = '', tipo, id: idParam } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
   const [menuAberto, setMenuAberto] = useState(false);
@@ -166,7 +173,7 @@ export function Painel() {
   }
   const abaAntiga = new URLSearchParams(location.search).get('aba');
   if (abaAntiga && abaAntiga in ABAS_ANTIGAS) return <Navigate to={`/conta${ABAS_ANTIGAS[abaAntiga] ? `/${ABAS_ANTIGAS[abaAntiga]}` : ''}`} replace />;
-  if (!atual) return <Navigate to="/conta" replace />;
+  if (!atual || (idParam && !['orcamentos', 'documentos'].includes(secao))) return <Navigate to="/conta" replace />;
 
   async function encerrar() {
     setSaindo(true);
@@ -192,12 +199,11 @@ export function Painel() {
         </Link>
 
         <nav className="painel__nav" aria-label="Seções da conta">
-          {SECOES.map(({ id, rotulo, icone: Icone }) => (
-            <NavLink key={id || 'visao'} to={id ? `/conta/${id}` : '/conta'} end className={({ isActive }) => `painel__item${isActive ? ' painel__item--ativo' : ''}`}>
+          {SECOES.filter((x) => !x.oculta).map(({ id, rotulo, icone: Icone }) => (
+            <NavLink key={id || 'visao'} to={id ? `/conta/${id}` : '/conta'} end={!id} className={({ isActive }) => `painel__item${isActive ? ' painel__item--ativo' : ''}`}>
               <Icone size={18} strokeWidth={1.8} aria-hidden="true" /> {rotulo}
             </NavLink>
           ))}
-          <p className="painel__em-breve">Meus orçamentos e Meus projetos chegam na próxima atualização.</p>
         </nav>
 
         <div className="painel__lateral-base">
@@ -239,9 +245,12 @@ export function Painel() {
           </Aviso>
         )}
 
-        <div key={secao} className="painel__conteudo">
+        <div key={`${secao}/${idParam ?? ''}`} className="painel__conteudo">
           {secao === '' && <VisaoGeral />}
           {secao === 'perfil' && <Perfil />}
+          {secao === 'orcamentos' && (idParam ? <OrcamentoDetalhe tipo={tipo} id={idParam} /> : <MeusOrcamentos />)}
+          {secao === 'projetos' && <MeusProjetos />}
+          {secao === 'documentos' && idParam && <DocumentoCliente id={idParam} />}
           {secao === 'plataformas' && <MinhasPlataformas />}
           {secao === 'assinaturas' && <MinhasAssinaturas irParaDados={() => navigate('/conta/perfil')} />}
           {secao === 'pagamentos' && <MeusPagamentos />}
@@ -314,13 +323,15 @@ function VisaoGeral() {
   const [assinaturas] = useCarregar(api.minhasAssinaturas);
   const [plataformas] = useCarregar(api.minhasPlataformas);
   const [atendimento] = useCarregar(api.meuAtendimento);
+  const [orcamentos] = useCarregar(api.meusOrcamentos);
+  const [projetos] = useCarregar(api.meusProjetos);
   const [abrindo, abrirConversa] = useAbrirConversa();
+  const projetosAtivos = (projetos.dados?.projects ?? []).filter((p) => ['PLANNING', 'IN_DEVELOPMENT', 'IN_REVIEW'].includes(p.status));
   const emAndamento = (assinaturas.dados ?? []).filter((s) => !FINAIS.includes(s.status));
   const liberadas = (plataformas.dados ?? []).filter((p) => p.access);
   const pendentes = emAndamento.filter((s) => ['AWAITING_PAYMENT', 'OVERDUE', 'SUSPENDED'].includes(s.status) || (s.status === 'ACTIVE' && !s.access?.granted));
   const conversas = atendimento.dados?.conversations ?? [];
   const naoLidas = conversas.reduce((n, c) => n + (c.unread || 0), 0);
-  const chamadosAbertos = (atendimento.dados?.tickets ?? []).filter((t) => ['OPEN', 'IN_PROGRESS'].includes(t.status)).length;
   const ultimas = [...conversas].sort((a, b) => new Date(b.lastMessageAt) - new Date(a.lastMessageAt)).slice(0, 3);
 
   return (
@@ -351,10 +362,11 @@ function VisaoGeral() {
           Resumo
         </h2>
         <ul className="indicadores indicadores--4">
-          <Indicador icone={Boxes} rotulo="Plataformas liberadas" valor={liberadas.length} detalhe={plataformas.dados ? `de ${plataformas.dados.length} disponíve${plataformas.dados.length === 1 ? 'l' : 'is'}` : null} carregando={plataformas.carregando && !plataformas.dados} erro={Boolean(plataformas.erro)} verde para="/conta/plataformas" />
-          <Indicador icone={Repeat} rotulo="Assinaturas em andamento" valor={emAndamento.length} detalhe={pendentes.length ? `${pendentes.length} precisa${pendentes.length > 1 ? 'm' : ''} de atenção` : null} carregando={assinaturas.carregando && !assinaturas.dados} erro={Boolean(assinaturas.erro)} para="/conta/assinaturas" />
-          <Indicador icone={MessagesSquare} rotulo="Mensagens não lidas" valor={naoLidas} detalhe={conversas.length ? `${conversas.length} conversa${conversas.length > 1 ? 's' : ''}` : 'Nenhuma conversa ainda'} carregando={atendimento.carregando && !atendimento.dados} erro={Boolean(atendimento.erro)} verde para="/conta/mensagens" />
-          <Indicador icone={Ticket} rotulo="Chamados abertos" valor={chamadosAbertos} carregando={atendimento.carregando && !atendimento.dados} erro={Boolean(atendimento.erro)} para="/conta/suporte" />
+          <Indicador icone={ClipboardList} rotulo="Orçamentos em andamento" valor={orcamentos.dados?.summary.open ?? 0} detalhe={orcamentos.dados ? `${orcamentos.dados.summary.total} no total` : null} carregando={orcamentos.carregando && !orcamentos.dados} erro={Boolean(orcamentos.erro)} para="/conta/orcamentos" />
+          <Indicador icone={FolderKanban} rotulo="Projetos ativos" valor={projetosAtivos.length} detalhe={projetosAtivos[0] ? projetosAtivos[0].name : null} carregando={projetos.carregando && !projetos.dados} erro={Boolean(projetos.erro)} verde para="/conta/projetos" />
+          <Indicador icone={Boxes} rotulo="Plataformas liberadas" valor={liberadas.length} detalhe={plataformas.dados ? `de ${plataformas.dados.length} disponíve${plataformas.dados.length === 1 ? 'l' : 'is'}` : null} carregando={plataformas.carregando && !plataformas.dados} erro={Boolean(plataformas.erro)} para="/conta/plataformas" />
+          <Indicador icone={Repeat} rotulo="Assinaturas em andamento" valor={emAndamento.length} detalhe={pendentes.length ? `${pendentes.length} precisa${pendentes.length > 1 ? 'm' : ''} de atenção` : null} carregando={assinaturas.carregando && !assinaturas.dados} erro={Boolean(assinaturas.erro)} verde para="/conta/assinaturas" />
+          <Indicador icone={MessagesSquare} rotulo="Mensagens não lidas" valor={naoLidas} detalhe={conversas.length ? `${conversas.length} conversa${conversas.length > 1 ? 's' : ''}` : 'Nenhuma conversa ainda'} carregando={atendimento.carregando && !atendimento.dados} erro={Boolean(atendimento.erro)} para="/conta/mensagens" />
         </ul>
         {pendentes.length > 0 && (
           <Aviso tipo="alerta">
