@@ -160,3 +160,62 @@ export const pedirVinculoPedido = (protocol) => autenticada('/me/quotes/claim', 
 export const confirmarVinculoPedido = (claimToken, code) => autenticada('/me/quotes/claim/confirm', { metodo: 'POST', corpo: { claimToken, code } });
 export const meusProjetos = () => autenticada('/me/projects');
 export const documentoCliente = (id) => autenticada(`/me/documents/${id}`).then((r) => r.document);
+
+// --- V7.0.0 — Fase 6: notificações da conta (guardadas no servidor) -----------------------------------
+export function notificacoes({ naoLidas = false, antes, limite = 20 } = {}) {
+  const q = new URLSearchParams({ limit: String(limite), ...(naoLidas ? { unread: '1' } : {}), ...(antes ? { before: antes } : {}) });
+  return autenticada(`/me/notifications?${q}`);
+}
+export const contarNotificacoes = () => autenticada('/me/notifications/count').then((r) => r.unread);
+export const marcarNotificacaoLida = (id) => autenticada(`/me/notifications/${id}/read`, { metodo: 'POST' });
+export const marcarTodasLidas = () => autenticada('/me/notifications/read-all', { metodo: 'POST' });
+
+// Tempo real (SSE lido com fetch, com o token no cabeçalho). Devolve uma função para fechar.
+// aoFalhar(): a conexão caiu (quem chamou tenta de novo depois e, enquanto isso, consulta de tempos em tempos).
+export function ouvirNotificacoes({ aoEvento, aoFalhar }) {
+  const ctrl = new AbortController();
+  let encerrado = false;
+  (async () => {
+    try {
+      if (!token) await renovar();
+      let r = await fetch(`${BASE}/me/notifications/stream`, { headers: { Accept: 'text/event-stream', Authorization: `Bearer ${token}` }, credentials: 'include', signal: ctrl.signal });
+      if (r.status === 401) {
+        await renovar();
+        r = await fetch(`${BASE}/me/notifications/stream`, { headers: { Accept: 'text/event-stream', Authorization: `Bearer ${token}` }, credentials: 'include', signal: ctrl.signal });
+      }
+      if (!r.ok || !r.body) throw new Error('stream');
+      const leitor = r.body.getReader();
+      const dec = new TextDecoder();
+      let buffer = '';
+      for (;;) {
+        const { value, done } = await leitor.read();
+        if (done) break;
+        buffer += dec.decode(value, { stream: true });
+        let i;
+        while ((i = buffer.indexOf('\n\n')) >= 0) {
+          const bloco = buffer.slice(0, i);
+          buffer = buffer.slice(i + 2);
+          let evento = 'message';
+          let dados = '';
+          for (const linha of bloco.split('\n')) {
+            if (linha.startsWith('event:')) evento = linha.slice(6).trim();
+            else if (linha.startsWith('data:')) dados += linha.slice(5).trim();
+          }
+          if (!dados) continue;
+          try {
+            aoEvento(evento, JSON.parse(dados));
+          } catch {
+            /* evento malformado: ignora */
+          }
+        }
+      }
+      if (!encerrado) aoFalhar();
+    } catch {
+      if (!encerrado) aoFalhar();
+    }
+  })();
+  return () => {
+    encerrado = true;
+    ctrl.abort();
+  };
+}
