@@ -77,3 +77,8 @@ async function baixar(url, tempo = 60000) {
 }
 export const baixarPdfDocumento = (token) => baixar(assinaturaUrl(token, '/document.pdf'));
 export const baixarComprovante = (receiptToken) => baixar(`${GESTAO_API_URL}/public/e-signatures/receipt/${encodeURIComponent(receiptToken)}`);
+
+// V4 F8 — Termos de Uso e Política de Privacidade vigentes (texto versionado no Gestão).
+// slug: 'termos-de-uso' | 'politica-de-privacidade'. Tempo maior: o Render pode estar "acordando".
+export const documentoLegal = (slug) => pedir(`${GESTAO_API_URL}/public/legal/${slug}`, {}, 60000).then((r) => r.document);
+export const versaoLegal = (slug, versao) => pedir(`${GESTAO_API_URL}/public/legal/${slug}/versions/${encodeURIComponent(versao)}`, {}, 60000).then((r) => r.document);

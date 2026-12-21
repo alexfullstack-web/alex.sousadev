@@ -15,8 +15,8 @@ export const PAGINAS_FIXAS = [
   { caminho: '/suporte', atualizadoEm: '2026-12-04' },
   { caminho: '/atendimento', atualizadoEm: '2026-12-15' },
   { caminho: '/mensagens', atualizadoEm: '2026-12-15' },
-  { caminho: '/politica-de-privacidade', atualizadoEm: '2026-12-06' },
-  { caminho: '/termos-de-uso', atualizadoEm: '2026-11-19' },
+  { caminho: '/politica-de-privacidade', atualizadoEm: '2026-12-21' }, // V4 F8: texto versionado
+  { caminho: '/termos-de-uso', atualizadoEm: '2026-12-21' }, // V4 F8: texto versionado
 ];
 
 export function montarSitemap() {

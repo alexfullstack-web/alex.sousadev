@@ -219,3 +219,7 @@ export function ouvirNotificacoes({ aoEvento, aoFalhar }) {
     ctrl.abort();
   };
 }
+
+// V4 F8 — aceite das novas versões dos Termos de Uso e da Política de Privacidade.
+export const situacaoLegal = () => autenticada('/legal/status').then((r) => r.status);
+export const aceitarLegal = (versionIds) => autenticada('/legal/accept', { metodo: 'POST', corpo: { versionIds } }).then((r) => r.status);

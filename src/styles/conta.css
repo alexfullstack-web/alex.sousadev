@@ -2481,3 +2481,35 @@ img.avatar--foto:not(.avatar--g) {
     animation: none;
   }
 }
+
+/* V4 F8 — aviso de nova versão dos Termos/Política na área do cliente */
+.aviso-legal {
+  margin-bottom: 18px;
+}
+.aviso-legal p {
+  margin: 0;
+}
+.aviso-legal__lista {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.aviso-legal__lista a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.aviso-legal__mudou,
+.aviso-legal__nota {
+  color: var(--texto-2);
+  font-size: 0.88rem;
+}
+.aviso-legal__erro {
+  color: var(--t-erro);
+  font-weight: 600;
+}

@@ -87,6 +87,7 @@ import {
   REGRAS_SENHA,
   RegrasSenha,
 } from "./ui.jsx";
+import AvisoLegal from "./AvisoLegal.jsx";
 import "../styles/conta.css";
 
 // =============================================================================
@@ -389,6 +390,8 @@ export function Painel() {
               Sua conta foi criada. Enviamos um e-mail de boas-vindas.
             </Aviso>
           )}
+
+          <AvisoLegal />
 
           <div key={`${secao}/${idParam ?? ""}`} className="painel__conteudo">
             {secao === "" && <VisaoGeral />}

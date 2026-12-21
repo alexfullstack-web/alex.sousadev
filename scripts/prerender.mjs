@@ -1,6 +1,7 @@
 // Pré-renderização: grava em dist/ um HTML completo por página pública, para que o conteúdo, os
 // títulos e os dados estruturados já venham na primeira resposta. Roda depois do "vite build".
-// Não depende do Gestão: os planos (página inicial e /planos) são buscados pelo navegador ao abrir a página.
+// Os planos (página inicial e /planos) são buscados pelo navegador ao abrir a página.
+// V4 F8: Termos e Política consultam o Gestão no build, com o texto do site como reserva.
 import { readFileSync, readdirSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -50,6 +51,38 @@ async function gerar(rota, arquivo, dados) {
 const casca = trocarBloco(modelo, 'seo', `${cabecalhoHtml(calcularSeo({ caminho: null }))}\n    ${fontes.join('\n    ')}`);
 escrever('app-shell.html', casca);
 
+// V4 F8: Termos de Uso e Política de Privacidade vêm do Gestão (versão vigente publicada no painel).
+// Se a API não responder no build, a página sai com o texto inicial que vem com o site e o navegador
+// confere a versão vigente ao abrir.
+function apiDoGestao() {
+  let api = String(process.env.VITE_GESTAO_API_URL || '').trim().replace(/^["']|["']$/g, '').replace(/\/+$/, '');
+  if (!api) return null;
+  if (!/^https?:\/\//i.test(api)) api = `https://${api}`;
+  if (/\/api$/i.test(api)) api += '/v1';
+  else if (!/\/api\/v1$/i.test(api)) api += '/api/v1';
+  return api;
+}
+async function legalDoGestao(slug) {
+  const api = apiDoGestao();
+  if (!api) {
+    console.log(`[prerender] ${slug}: VITE_GESTAO_API_URL não definida; usando o texto inicial do site.`);
+    return {};
+  }
+  for (let tentativa = 1; tentativa <= 2; tentativa++) {
+    try {
+      const r = await fetch(`${api}/public/legal/${slug}`, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(25000) });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const { document } = await r.json();
+      if (!document?.sections?.length) throw new Error('resposta sem texto');
+      console.log(`[prerender] ${slug}: versão ${document.version}${document.provisional ? ' (provisória)' : ''} do Gestão.`);
+      return { legal: document };
+    } catch (e) {
+      if (tentativa === 2) console.log(`[prerender] ${slug}: Gestão indisponível (${e.message}); usando o texto inicial do site.`);
+    }
+  }
+  return {};
+}
+
 const paginas = [
   ['/', 'index.html', {}],
   ['/empresa', 'empresa.html', {}],
@@ -61,8 +94,8 @@ const paginas = [
   ['/suporte', 'suporte.html', {}],
   ['/atendimento', 'atendimento.html', {}],
   ['/mensagens', 'mensagens.html', {}],
-  ['/politica-de-privacidade', 'politica-de-privacidade.html', {}],
-  ['/termos-de-uso', 'termos-de-uso.html', {}],
+  ['/politica-de-privacidade', 'politica-de-privacidade.html', await legalDoGestao('politica-de-privacidade')],
+  ['/termos-de-uso', 'termos-de-uso.html', await legalDoGestao('termos-de-uso')],
   ['/404', '404.html', {}],
 ];
 for (const [rota, arquivo, dados] of paginas) await gerar(rota, arquivo, dados);

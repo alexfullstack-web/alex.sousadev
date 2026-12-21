@@ -1105,6 +1105,8 @@
 }
 .legal__data {
   display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 0.35em; /* flex descarta o espaço entre o texto e a data */
   justify-self: start;
   padding: 6px 12px;
   border-radius: 999px;
