@@ -10,7 +10,8 @@ async function pedir(url, opcoes = {}, tempo = 15000) {
     const r = await fetch(url, {
       ...opcoes,
       signal: ctrl.signal,
-      headers: { Accept: 'application/json', ...(opcoes.body ? { 'Content-Type': 'application/json' } : {}) },
+      // FormData (envio de arquivo): o navegador define o Content-Type com o boundary.
+      headers: { Accept: 'application/json', ...(opcoes.body && !(opcoes.body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}) },
     });
     const corpo = await r.json().catch(() => null);
     if (!r.ok) {
@@ -43,3 +44,36 @@ export const enviarCodigoAssinatura = (token) => pedir(assinaturaUrl(token, '/co
 export const confirmarCodigoAssinatura = (token, code) => pedir(assinaturaUrl(token, '/code/verify'), { method: 'POST', body: JSON.stringify({ code }) }, 30000);
 export const assinarDocumento = (token, dados) => pedir(assinaturaUrl(token, '/sign'), { method: 'POST', body: JSON.stringify(dados) }, 60000);
 export const recusarDocumento = (token, reason) => pedir(assinaturaUrl(token, '/refuse'), { method: 'POST', body: JSON.stringify({ reason: reason || null }) }, 30000);
+
+// V4 Fase 7 — etapas novas da assinatura.
+export const identificarSignatario = (token, dados) => pedir(assinaturaUrl(token, '/identify'), { method: 'POST', body: JSON.stringify(dados) }, 60000);
+export function enviarRepresentacao(token, dados, arquivo) {
+  const form = new FormData();
+  form.append('data', JSON.stringify(dados));
+  form.append('proof', arquivo);
+  return pedir(assinaturaUrl(token, '/representation'), { method: 'POST', body: form }, 90000);
+}
+
+// Arquivos (PDF do documento e comprovante): baixados como blob, com o mesmo tratamento de erro.
+async function baixar(url, tempo = 60000) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), tempo);
+  try {
+    const r = await fetch(url, { signal: ctrl.signal });
+    if (!r.ok) {
+      const corpo = await r.json().catch(() => null);
+      const e = new Error(corpo?.error?.message || 'Não foi possível baixar o arquivo agora.');
+      e.status = r.status;
+      throw e;
+    }
+    return await r.blob();
+  } catch (e) {
+    if (e.name === 'AbortError') throw new Error('O servidor demorou a responder. Tente de novo.');
+    if (e instanceof TypeError) throw new Error('Sem conexão com o servidor agora. Confira a internet e tente de novo.');
+    throw e;
+  } finally {
+    clearTimeout(t);
+  }
+}
+export const baixarPdfDocumento = (token) => baixar(assinaturaUrl(token, '/document.pdf'));
+export const baixarComprovante = (receiptToken) => baixar(`${GESTAO_API_URL}/public/e-signatures/receipt/${encodeURIComponent(receiptToken)}`);
