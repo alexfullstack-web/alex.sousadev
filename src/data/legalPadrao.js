@@ -48,7 +48,7 @@ Ao usar o site, você se compromete a não:
     {
       id: 'atendimento',
       title: 'Atendimento on-line',
-      body: `O atendimento do site começa com assistentes virtuais da Alex Sousa Tech, identificados como tal. Eles respondem com base nas informações oficiais da empresa e podem encaminhar a conversa para a equipe nos horários de atendimento.
+      body: `O atendimento do site começa com assistentes virtuais da Alex Sousa Tech, identificados como tal. Eles respondem com base nas informações oficiais da Alex Sousa Tech e podem encaminhar a conversa para a equipe nos horários de atendimento.
 
 As respostas dos assistentes virtuais são informativas: propostas, valores e prazos só valem quando confirmados pela equipe por escrito. Não escreva senhas, dados de cartão ou dados sensíveis na conversa.`,
     },
@@ -72,7 +72,7 @@ As respostas dos assistentes virtuais são informativas: propostas, valores e pr
 - É uma assinatura eletrônica com evidências de autoria, integridade e consentimento (Lei 14.063/2020 e MP 2.200-2/2001, art. 10, § 2º). **Não é uma assinatura qualificada ICP-Brasil.** A validade em cada caso depende do tipo de documento.
 - Quem assina informa nome, CPF, e-mail, telefone e data de nascimento, lê o documento, aceita os termos da assinatura eletrônica e assina no quadro. Ficam registrados data, horário, endereço IP, navegador e o código de verificação (SHA-256) do documento.
 - **Menores de 18 anos não assinam sozinhos.** Menores de 16 anos são representados pelo responsável legal; quem tem 16 ou 17 anos assina com o responsável (assistência) ou sozinho, se emancipado. Nesses casos é preciso enviar o documento que comprova o vínculo ou a emancipação.
-- Enquanto a idade e a identidade não forem confirmadas por um serviço de verificação autorizado, cada assinatura passa por análise da Alex Sousa Tech antes de ser concluída. A empresa pode recusar uma assinatura cujos dados não confiram.
+- Enquanto a idade e a identidade não forem confirmadas por um serviço de verificação autorizado, cada assinatura passa por análise da Alex Sousa Tech antes de ser concluída. A Alex Sousa Tech pode recusar uma assinatura cujos dados não confiram.
 - Informar dados falsos ou se passar por outra pessoa pode configurar crime (Código Penal, arts. 299 e 307).
 - Depois de assinar, você pode baixar o comprovante pelo link exibido na tela, dentro do prazo informado.`,
     },
@@ -112,7 +112,7 @@ Quando uma nova versão for publicada, pediremos um novo aceite na área do clie
     {
       id: 'lei',
       title: 'Lei aplicável e foro',
-      body: 'Estes Termos seguem as leis da República Federativa do Brasil. Para consumidores, vale o foro do domicílio do consumidor. Nos demais casos, fica eleito o foro da comarca de Imperatriz/MA.',
+      body: 'Estes Termos seguem as leis da República Federativa do Brasil. Para consumidores, vale o foro do domicílio do consumidor. Nos demais casos, fica eleito o foro da comarca que abrange Porto Alegre do Piauí/PI.',
     },
     {
       id: 'contato',
@@ -131,7 +131,7 @@ export const DEFAULT_PRIVACY = {
     {
       id: 'controlador',
       title: 'Quem é responsável pelos dados',
-      body: `A Alex Sousa Tech é a controladora dos dados pessoais tratados no site oficial (site.alexsousatech.com.br), na área do cliente, na página de assinatura de documentos e no Alex Sousa Tech Gestão (gestao.alexsousatech.com.br), o sistema interno da empresa.
+      body: `A Alex Sousa Tech é a controladora dos dados pessoais tratados no site oficial (site.alexsousatech.com.br), na área do cliente, na página de assinatura de documentos e no Alex Sousa Tech Gestão (gestao.alexsousatech.com.br), o sistema interno da marca.
 
 Esta Política segue a Lei Geral de Proteção de Dados Pessoais (Lei 13.709/2018, LGPD). Canal para o titular e para a Autoridade Nacional de Proteção de Dados (ANPD): [${LEGAL_CONTACT_EMAIL}](mailto:${LEGAL_CONTACT_EMAIL}).`,
     },
@@ -166,7 +166,7 @@ Nome, e-mail, senha (só como hash), CPF e telefone (opcionais), foto de perfil 
       title: 'Dados de atendimento',
       body: `- **Conversas no site e chamados:** as mensagens, o nome e o contato que você decidir informar, o assunto, a página de origem, o navegador e o endereço IP (para evitar abuso).
 - **Agendamentos e solicitações** feitos pelo atendimento: data e horário escolhidos, assunto e contato informado.
-- **Assistentes virtuais:** respondem com base nas informações oficiais da empresa. Quando a empresa ativa a inteligência artificial do Google (Gemini) para ajudar nas respostas, o texto da pergunta é enviado ao Google só para gerar a resposta, depois de removidos CPF, CNPJ, números de cartão, e-mails, telefones, CEP e valores. Seu nome e seus contatos não são enviados, e assuntos de pagamento, cobrança e documentos não passam pela inteligência artificial. No uso gratuito, o Google pode revisar o conteúdo enviado para melhorar os serviços dele: por isso, não escreva dados pessoais no chat.
+- **Assistentes virtuais:** respondem com base nas informações oficiais da Alex Sousa Tech. Quando a inteligência artificial do Google (Gemini) está ativada para ajudar nas respostas, o texto da pergunta é enviado ao Google só para gerar a resposta, depois de removidos CPF, CNPJ, números de cartão, e-mails, telefones, CEP e valores. Seu nome e seus contatos não são enviados, e mensagens com dados de pagamento, cobranças ou documentos pessoais não passam pela inteligência artificial. No uso gratuito, o Google pode revisar o conteúdo enviado para melhorar os serviços dele: por isso, não escreva dados pessoais no chat.
 - **WhatsApp:** o atendimento só gera links que abrem o WhatsApp no seu aparelho. O sistema não envia mensagens pelo WhatsApp nem lê as suas conversas.`,
     },
     {
