@@ -11,7 +11,7 @@ let boasVindasPendente = false;
 
 export function ContaProvider({ children }) {
   const [cliente, setClienteState] = useState(() => (api.temToken() ? ultimoCliente : null));
-  const [estado, setEstado] = useState(() => (api.temToken() && ultimoCliente ? 'logado' : 'carregando')); // carregando | anonimo | logado
+  const [estado, setEstado] = useState(() => (api.temToken() && ultimoCliente ? 'logado' : 'carregando')); // carregando | anonimo | logado | indisponivel
   const [novaConta] = useState(() => boasVindasPendente); // acabou de se cadastrar (mensagem de boas-vindas)
   const setCliente = useCallback((c) => {
     ultimoCliente = c;
@@ -22,6 +22,11 @@ export function ContaProvider({ children }) {
     boasVindasPendente = false;
   }, []);
 
+  // V4 F10: só um 401 (sem sessão, sessão vencida ou encerrada) leva para "não logado". Limite de requisições (429),
+  // falta de internet ou erro do servidor NÃO derrubam a sessão: mostram "não foi possível carregar" com "Tentar de
+  // novo" (antes, mandavam a pessoa para a tela de entrar com a sessão ainda válida).
+  const [tentativa, setTentativa] = useState(0);
+  const [falha, setFalha] = useState('');
   useEffect(() => {
     if (api.temToken() && ultimoCliente) return undefined; // sessão já carregada nesta aba
     let vivo = true;
@@ -29,10 +34,20 @@ export function ContaProvider({ children }) {
       .renovar()
       .then(() => api.meusDados())
       .then((c) => vivo && (setCliente(c), setEstado('logado')))
-      .catch(() => vivo && setEstado('anonimo'));
+      .catch((e) => {
+        if (!vivo) return;
+        if (e?.status === 401 || e?.status === 403) return setEstado('anonimo');
+        setFalha(e?.status === 429 ? 'Muitos acessos em pouco tempo. Aguarde um instante e tente de novo.' : e?.message || 'Não foi possível carregar sua conta agora.');
+        setEstado('indisponivel');
+      });
     return () => {
       vivo = false;
     };
+  }, [tentativa]);
+  const tentarDeNovo = useCallback(() => {
+    setFalha('');
+    setEstado('carregando');
+    setTentativa((n) => n + 1);
   }, []);
 
   const entrar = useCallback(async (dados) => {
@@ -77,8 +92,8 @@ export function ContaProvider({ children }) {
   }, [setCliente]);
 
   const valor = useMemo(
-    () => ({ cliente, setCliente, estado, novaConta, entrar, cadastrar, sair, perdeuSessao, entrarComSessao, recarregar }),
-    [cliente, setCliente, estado, novaConta, entrar, cadastrar, sair, perdeuSessao, entrarComSessao, recarregar],
+    () => ({ cliente, setCliente, estado, falha, tentarDeNovo, novaConta, entrar, cadastrar, sair, perdeuSessao, entrarComSessao, recarregar }),
+    [cliente, setCliente, estado, falha, tentarDeNovo, novaConta, entrar, cadastrar, sair, perdeuSessao, entrarComSessao, recarregar],
   );
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;
 }

@@ -155,6 +155,7 @@ export function Moldura({ titulo, texto, icone: Icone = UserRound, children, rod
 export function SoAnonimo({ children, destino = '/conta' }) {
   const { estado } = useConta();
   if (estado === 'carregando') return <Carregando />;
+  if (estado === 'indisponivel') return <ContaIndisponivel />;
   if (estado === 'logado') return <Navigate to={destino} replace />;
   return children;
 }
@@ -186,3 +187,20 @@ export function destinoDepoisDeEntrar() {
   }
 }
 
+
+// V4 F10: a sessão não pôde ser conferida agora (limite de acessos, sem internet, servidor fora do ar).
+// A pessoa continua logada: nada é apagado e ela tenta de novo quando quiser.
+export function ContaIndisponivel() {
+  const { falha, tentarDeNovo } = useConta();
+  return (
+    <section className="conta-carregando" role="alert">
+      <div className="conta-carregando__marca" aria-hidden="true">
+        <img src="/img/site/logo-as.webp" alt="" width="480" height="240" />
+      </div>
+      <p>{falha || 'Não foi possível carregar sua conta agora.'}</p>
+      <button type="button" className="btn btn--primario btn--p" onClick={tentarDeNovo}>
+        Tentar de novo
+      </button>
+    </section>
+  );
+}

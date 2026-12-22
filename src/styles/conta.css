@@ -1391,6 +1391,9 @@ img.avatar--foto:not(.avatar--g) {
 .indicadores--4 > li:nth-child(4) {
   animation-delay: 0.15s;
 }
+.indicadores--4 > li:nth-child(5) {
+  animation-delay: 0.2s;
+}
 .visao-grade {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);

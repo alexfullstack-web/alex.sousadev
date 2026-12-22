@@ -80,6 +80,7 @@ import {
 import {
   Campo,
   Carregando,
+  ContaIndisponivel,
   DESTINO,
   destinoDepoisDeEntrar,
   mascaraCPF,
@@ -246,6 +247,7 @@ export function Painel() {
   }, [menuAberto]);
 
   if (estado === "carregando") return <Carregando />;
+  if (estado === "indisponivel") return <ContaIndisponivel />;
   if (estado !== "logado") {
     try {
       // Guarda a página pedida para depois do login; quem clicou em "Sair" volta para a visão geral.
