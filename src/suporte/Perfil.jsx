@@ -18,7 +18,7 @@ const iniciais = (nome = '') =>
 
 export function Avatar({ perfil, tamanho = 36, status = null, className = '' }) {
   const [falhou, setFalhou] = useState(false);
-  // V7: o contato "Equipe Alex Sousa Tech" usa a marca da empresa.
+  // V7: o contato "Equipe Alex Sousa Tech" usa o logotipo da marca.
   const equipe = perfil?.kind === 'TEAM';
   const url = equipe ? '/img/site/logo-as.webp' : urlDaApi(perfil?.avatarUrl);
   const humano = perfil?.kind === 'HUMAN' || equipe;

@@ -1,0 +1,163 @@
+/* ==========================================================================
+   V4.1 Fase 7 — Robô AST no site (atendimento e chat)
+   Só transform/opacity nas animações; paradas com animações desligadas ou movimento reduzido.
+   ========================================================================== */
+.robo {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: var(--robo-tam, 120px);
+  height: var(--robo-tam, 120px);
+}
+.robo__img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  /* A imagem original termina cortada embaixo: a base some aos poucos. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+  transform-origin: 50% 85%;
+}
+.robo__halo {
+  position: absolute;
+  inset: 12% 8% 14%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(47, 125, 255, 0.32), rgba(16, 185, 129, 0.12) 60%, transparent 78%);
+  pointer-events: none;
+}
+.robo--carregando .robo__img {
+  animation: robo-flutua 2.6s ease-in-out infinite;
+}
+.robo--carregando .robo__halo {
+  animation: robo-pulso 2.6s ease-in-out infinite;
+}
+.robo--boas-vindas .robo__img {
+  animation:
+    robo-entra 0.7s var(--suave) both,
+    robo-flutua 5s ease-in-out 0.7s infinite;
+}
+.robo--calmo .robo__img {
+  animation: robo-flutua 6s ease-in-out infinite;
+}
+
+/* Balão de fala */
+.robo-balao {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.robo-balao__fala {
+  position: relative;
+  max-width: 300px;
+  padding: 12px 16px;
+  border: 1px solid var(--linha-forte);
+  border-radius: 16px 16px 16px 4px;
+  background:
+    linear-gradient(120deg, rgba(47, 125, 255, 0.12), rgba(16, 185, 129, 0.06) 70%, transparent),
+    var(--vidro-forte);
+  box-shadow: var(--sombra);
+}
+.robo-balao__titulo {
+  margin: 0 0 2px;
+  color: var(--texto-forte);
+  font-family: var(--fonte-titulo);
+  font-weight: 600;
+}
+.robo-balao__texto {
+  color: var(--texto-2);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+/* Topo das páginas de atendimento: o robô fica à direita, sobre a decoração. */
+.pagina-topo__visual {
+  position: absolute;
+  right: var(--margem);
+  bottom: clamp(30px, 5vw, 60px);
+  z-index: 1;
+}
+@media (max-width: 1080px) {
+  .pagina-topo__visual {
+    position: static;
+    margin-top: 22px;
+  }
+}
+
+/* Botão flutuante do chat: o rosto do robô com fone de atendimento. */
+.chat-botao__robo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.chat-botao__robo img {
+  position: absolute;
+  left: 50%;
+  top: 4%;
+  width: 150%;
+  max-width: none;
+  height: auto;
+  transform: translateX(-50%);
+}
+.chat-botao.is-aberto .chat-botao__robo {
+  display: none;
+}
+
+/* Esperas do chat ("Preparando o chat…", "Carregando a conversa…") */
+.chat-carregando--robo {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  min-height: 220px;
+  text-align: center;
+}
+.chat-carregando--robo > span:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+html[data-animacoes='off'] :is(.robo__img, .robo__halo) {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.robo__img, .robo__halo) {
+    animation: none !important;
+  }
+}
+
+@keyframes robo-flutua {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-4%) rotate(-1.5deg);
+  }
+}
+@keyframes robo-pulso {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+@keyframes robo-entra {
+  from {
+    opacity: 0;
+    transform: translateY(10%) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

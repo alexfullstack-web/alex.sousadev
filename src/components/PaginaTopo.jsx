@@ -3,7 +3,8 @@ import { ChevronRight } from 'lucide-react';
 import Reveal from './Reveal.jsx';
 
 // Abertura das páginas internas: trilha, rótulo, título, texto de apoio e ações.
-export default function PaginaTopo({ titulo, destaque, texto, rotulo, children, id = 'pagina-titulo', trilha }) {
+// V4.1 Fase 7: "visual" opcional à direita (ex.: o Robô AST nas páginas de atendimento).
+export default function PaginaTopo({ titulo, destaque, texto, rotulo, children, id = 'pagina-titulo', trilha, visual = null }) {
   return (
     <header className="pagina-topo">
       <div className="pagina-topo__decoracao" aria-hidden="true">
@@ -37,6 +38,7 @@ export default function PaginaTopo({ titulo, destaque, texto, rotulo, children, 
         {texto && <p className="pagina-topo__texto">{texto}</p>}
         {children && <div className="pagina-topo__acoes">{children}</div>}
       </Reveal>
+      {visual && <div className="pagina-topo__visual">{visual}</div>}
     </header>
   );
 }

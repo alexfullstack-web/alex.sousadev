@@ -31,8 +31,10 @@ Os perfis oficiais (Instagram e GitHub) ficam em `src/data/empresa.js` (`CONTATO
 
 | Página | Schema.org |
 |--------|------------|
-| Todas | `Organization` (Alex Sousa Tech) e `WebSite` |
-| `/sobre-alex-sousa` | `ProfilePage` + `Person` (Alex Sousa, fundador) |
+| Todas | `Brand` (Alex Sousa Tech), `Person` (Alex Sousa, responsável pela marca) e `WebSite` |
+| `/sobre-alex-sousa` | `ProfilePage` apontando para o `Person` |
+
+V4.1 Fase 7: a Alex Sousa Tech é uma **marca**, não uma empresa aberta. Por isso não há `Organization`, CNPJ, razão social, data de fundação ou endereço comercial nos dados estruturados. Quem publica o site e presta os serviços é a pessoa (Alex Sousa); a marca aparece ligada a ela. Textos oficiais: `docs/MARCA-OFICIAL.md`.
 | `/servicos` | `ItemList` com os 9 `Service` |
 
 ## Cloudflare
@@ -53,4 +55,4 @@ Os perfis oficiais (Instagram e GitHub) ficam em `src/data/empresa.js` (`CONTATO
 7. Valide os dados estruturados em https://search.google.com/test/rich-results e https://validator.schema.org.
 8. Acompanhe em Indexação → Páginas e em Core Web Vitals.
 
-SEO não garante posição. Perfis externos que apontem para o site (GitHub, LinkedIn, Instagram) ajudam o Google a ligar a marca ao fundador.
+SEO não garante posição. Perfis externos que apontem para o site (GitHub, LinkedIn, Instagram) ajudam o Google a ligar a marca ao responsável.

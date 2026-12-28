@@ -12,14 +12,14 @@ import { useSeo } from '../hooks/useSeo.js';
 import { CAMINHO_SOBRE, FOTO_FUNDADOR } from '../seo/marca.js';
 import { entidadesSobre } from '../seo/schema.js';
 
-// A apresentação pessoal fica concentrada aqui; no resto do site, a empresa é a protagonista.
+// A apresentação pessoal fica concentrada aqui; no resto do site, a marca é a protagonista.
 export default function SobreAlexSousa() {
   useSeo({
     tituloCompleto: 'Sobre Alex Sousa, Desenvolvedor Full Stack | Alex Sousa Tech',
-    descricao: 'Conheça Alex Sousa, desenvolvedor Full Stack e fundador da Alex Sousa Tech: áreas de atuação, tecnologias e perfil profissional.',
+    descricao: 'Conheça Alex Sousa, desenvolvedor Full Stack e criador da marca Alex Sousa Tech: áreas de atuação, tecnologias e perfil profissional.',
     caminho: CAMINHO_SOBRE,
     imagem: FOTO_FUNDADOR,
-    imagemAlt: 'Alex Sousa, desenvolvedor Full Stack e fundador da Alex Sousa Tech',
+    imagemAlt: 'Alex Sousa, desenvolvedor Full Stack e criador da marca Alex Sousa Tech',
     entidades: entidadesSobre(),
   });
 
@@ -27,7 +27,7 @@ export default function SobreAlexSousa() {
     <>
       <header className="sobre-topo">
         <Reveal className="sobre-topo__texto">
-          <span className="rotulo">Fundador · {EMPRESA.nome}</span>
+          <span className="rotulo">Criador da marca · {EMPRESA.nome}</span>
           <h1>{ALEX.nome}</h1>
           <p className="sobre-topo__cargo">{ALEX.cargo}</p>
           <p className="sobre-topo__apresentacao">{ALEX.apresentacao}</p>
@@ -48,7 +48,7 @@ export default function SobreAlexSousa() {
             <span className="sobre-topo__anel" aria-hidden="true" />
             <picture>
               <source media="(max-width: 699px)" srcSet="/img/site/alex-sm.webp" />
-              <img src="/img/site/alex.webp" alt="Alex Sousa, desenvolvedor Full Stack e fundador da Alex Sousa Tech" width="760" height="1128" fetchPriority="high" />
+              <img src="/img/site/alex.webp" alt="Alex Sousa, desenvolvedor Full Stack e criador da marca Alex Sousa Tech" width="760" height="1128" fetchPriority="high" />
             </picture>
             <span className="sobre-topo__selo">
               <img src="/img/site/logo-as.webp" alt="" width="480" height="240" />
@@ -93,9 +93,9 @@ export default function SobreAlexSousa() {
           <Cartao destaque className="sobre-empresa">
             <img src="/img/site/logo-as.webp" alt="" width="480" height="240" className="sobre-empresa__logo" />
             <h2 id="empresa-link-titulo">A Alex Sousa Tech</h2>
-            <p>A empresa reúne esse conhecimento em soluções digitais para outros negócios: sites, sistemas, lojas virtuais e ferramentas sob medida.</p>
+            <p>A marca de tecnologia de Alex Sousa reúne esse conhecimento em soluções digitais para outros negócios: sites, sistemas, lojas virtuais e ferramentas sob medida, com atendimento online.</p>
             <Link to="/empresa" className="link-seta">
-              Conheça a empresa <ArrowRight size={16} aria-hidden="true" />
+              Conheça a marca <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </Cartao>
         </Reveal>

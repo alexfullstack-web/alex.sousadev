@@ -729,7 +729,7 @@ export default function Assinar() {
                 {precisaCodigo ? (
                   <>
                     <p>
-                      <Mail size={16} aria-hidden="true" /> Para confirmar que é você, enviamos um código de 6 números para <strong>{req.emailMasked}</strong> (e-mail cadastrado pela empresa).
+                      <Mail size={16} aria-hidden="true" /> Para confirmar que é você, enviamos um código de 6 números para <strong>{req.emailMasked}</strong> (e-mail do seu cadastro).
                     </p>
                     {codigoInfo && <p className="ass-ok">{codigoInfo}</p>}
                     <button type="button" className="ass-botao ass-botao--sec" onClick={pedirCodigo} disabled={ocupado}>
@@ -1056,8 +1056,8 @@ export default function Assinar() {
                 </p>
                 <p>
                   {resultado.review
-                    ? 'Agora a Alex Sousa Tech confere os dados informados e, em seguida, faz a assinatura da empresa.'
-                    : 'A Alex Sousa Tech já foi avisada e fará a assinatura da empresa.'}
+                    ? 'Agora a Alex Sousa Tech confere os dados informados e, em seguida, também assina o documento.'
+                    : 'A Alex Sousa Tech já foi avisada e também vai assinar o documento.'}
                 </p>
                 <button type="button" className="ass-botao" onClick={comprovante} disabled={ocupado}>
                   <Download size={18} aria-hidden="true" /> {ocupado ? 'Gerando…' : 'Baixar comprovante (PDF)'}

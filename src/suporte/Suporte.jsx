@@ -4,6 +4,7 @@ import { Bot, CheckCircle2, ChevronDown, Clock, FileText, Headset, Loader2, Lock
 import ClientOnly from '../components/ClientOnly.jsx';
 import PaginaTopo from '../components/PaginaTopo.jsx';
 import Reveal from '../components/Reveal.jsx';
+import { RoboBalao } from '../components/robo/Robo.jsx';
 import Aviso from '../components/ui/Aviso.jsx';
 import { CAMINHO_PRIVACIDADE } from '../data/legal.js';
 import { useSeo } from '../hooks/useSeo.js';
@@ -291,6 +292,11 @@ export default function Suporte() {
         titulo="SUPORTE 24 HORAS —"
         destaque="ALEX SOUSA TECH"
         texto="Tire dúvidas agora com a assistente virtual, a qualquer hora. Quando precisar de uma pessoa, ela encaminha sua conversa para a equipe."
+        visual={
+          <RoboBalao titulo="Suporte 24 horas" tamanho={116} carregar="eager">
+            A Mariana responde agora. Se precisar, ela chama uma pessoa da equipe.
+          </RoboBalao>
+        }
       >
         <a href="#conversa" className="btn btn--primario">
           <MessageCircle size={18} aria-hidden="true" /> Iniciar conversa

@@ -21,7 +21,7 @@ function textoPadrao(slug) {
   return { slug, provisional: true, version: d.version, title: d.title, summary: d.summary, sections: d.sections, effectiveAt: null, textDate: DATA_TEXTO_PADRAO, history: [], next: null };
 }
 
-// Datas no fuso da empresa: o mesmo texto no build e no navegador.
+// Datas no fuso de Brasília: o mesmo texto no build e no navegador.
 const fmt = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Sao_Paulo' });
 const fmtHora = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
 const dataLonga = (iso) => fmt.format(new Date(iso.length === 10 ? `${iso}T12:00:00Z` : iso));

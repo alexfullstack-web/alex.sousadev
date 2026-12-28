@@ -9,8 +9,9 @@ export const PROFISSAO = 'Desenvolvedor Full Stack';
 export const SLOGAN = 'Desenvolvimento • Tecnologia • Inovação';
 
 export const TITULO_PADRAO = 'Alex Sousa Tech | Sites, sistemas e soluções digitais';
+// V4.1 Fase 7: a marca é apresentada como marca de tecnologia de Alex Sousa (sem dados jurídicos).
 export const DESCRICAO_PADRAO =
-  'A Alex Sousa Tech desenvolve sites, sistemas web personalizados, lojas virtuais e soluções tecnológicas para empresas e empreendedores crescerem no digital.';
+  'Alex Sousa Tech, marca de tecnologia de Alex Sousa, desenvolvedor Full Stack: sites, sistemas web, lojas virtuais e automações. Atendimento online.';
 
 export const IMAGEM_SOCIAL = `${SITE_URL}/img/og-empresa.jpg`;
 export const LOGO = { url: `${SITE_URL}/img/logo.png`, largura: 1000, altura: 1000 };

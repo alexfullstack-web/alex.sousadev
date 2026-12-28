@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Compass, Eye, Handshake, Layers, MessagesSquare, RefreshCw, Send, Target } from 'lucide-react';
 import CtaFinal from '../components/CtaFinal.jsx';
-import HeroVisual from '../components/HeroVisual.jsx';
+import FilosofoHero from '../components/filosofo/FilosofoHero.jsx';
 import Icone from '../components/Icone.jsx';
 import Processo from '../components/Processo.jsx';
 import Reveal from '../components/Reveal.jsx';
@@ -102,8 +102,8 @@ export default function Home() {
             </li>
           </ul>
         </div>
-        <HeroVisual />
-        <a href="#empresa" className="hero__rolar" aria-label="Ir para a apresentação da empresa">
+        <FilosofoHero />
+        <a href="#empresa" className="hero__rolar" aria-label="Ir para a apresentação da marca">
           <span />
         </a>
       </section>
@@ -114,12 +114,12 @@ export default function Home() {
           <div className="apresentacao__texto">
             <SecaoTopo
               id="empresa-titulo"
-              rotulo="A empresa"
+              rotulo="A marca"
               titulo="Tecnologia feita para o seu negócio"
               texto={EMPRESA.posicionamento}
               acao={
                 <Link to="/empresa" className="link-seta">
-                  Conheça a empresa <ArrowRight size={16} aria-hidden="true" />
+                  Conheça a marca <ArrowRight size={16} aria-hidden="true" />
                 </Link>
               }
             />
@@ -217,7 +217,7 @@ export default function Home() {
 
       {/* -------------------------------------------------------- Tecnologias */}
       <section id="tecnologias" className="secao" aria-labelledby="tecnologias-titulo">
-        <SecaoTopo id="tecnologias-titulo" rotulo="Tecnologias" titulo="Ferramentas modernas, código sólido" texto="As tecnologias usadas no dia a dia para construir os projetos da empresa." centro />
+        <SecaoTopo id="tecnologias-titulo" rotulo="Tecnologias" titulo="Ferramentas modernas, código sólido" texto="As tecnologias usadas no dia a dia para construir os projetos da marca." centro />
         <Reveal className="tecnologias">
           <ul className="tecnologias__lista">
             {ALEX.tecnologias.map((t) => (

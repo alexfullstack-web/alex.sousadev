@@ -5,7 +5,25 @@
 export const EMPRESA = {
   nome: 'Alex Sousa Tech',
   slogan: 'Desenvolvimento • Tecnologia • Inovação',
-  posicionamento: 'Empresa de tecnologia especializada no desenvolvimento de soluções digitais personalizadas para empresas e empreendedores.',
+  // V4.1 Fase 7: Alex Sousa Tech é uma MARCA de tecnologia, não uma empresa aberta. Nada de CNPJ ou registro.
+  posicionamento: 'Marca de tecnologia de Alex Sousa, desenvolvedor Full Stack: sites, sistemas web e soluções digitais sob medida, com atendimento online.',
+};
+
+// V4.1 Fase 7 — apresentação oficial (texto do Alex). Usada na página /empresa, nos dados de SEO e nos perfis digitais.
+// Regra: não apresentar a marca como empresa constituída, não inventar CNPJ, registro ou dados jurídicos.
+export const MARCA_OFICIAL = {
+  nome: 'Alex Sousa Tech',
+  natureza: 'Marca de tecnologia e identidade profissional',
+  responsavel: 'Alex Sousa',
+  profissao: 'Desenvolvedor Full Stack',
+  atendimento: 'Online',
+  cidade: 'Porto Alegre do Piauí',
+  uf: 'PI',
+  situacao: 'Não possui empresa aberta: Alex Sousa Tech é uma marca, não uma pessoa jurídica.',
+  apresentacao:
+    'A Alex Sousa Tech é uma marca de tecnologia utilizada por Alex Sousa para apresentar seus trabalhos, projetos e soluções digitais na área de desenvolvimento Full Stack. A marca oferece serviços de desenvolvimento de sites, sistemas web, lojas virtuais, cardápios digitais, automações e soluções tecnológicas personalizadas. O atendimento é realizado online.',
+  // Versão curta para bios (Instagram, GitHub, WhatsApp Business): até 150 caracteres.
+  bio: 'Marca de tecnologia de Alex Sousa, dev Full Stack. Sites, sistemas, lojas virtuais e automações. Atendimento online.',
 };
 
 // Canais reais, os mesmos que já estavam configurados no site.
@@ -24,7 +42,7 @@ export const linkWhatsapp = (mensagem = 'Olá! Vim pelo site da Alex Sousa Tech 
 
 export const NAV = [
   { to: '/', rotulo: 'Início' },
-  { to: '/empresa', rotulo: 'Empresa' },
+  { to: '/empresa', rotulo: 'A marca' },
   { to: '/sobre-alex-sousa', rotulo: 'Sobre' },
   { to: '/servicos', rotulo: 'Serviços' },
   { to: '/planos', rotulo: 'Planos' },
@@ -38,11 +56,11 @@ export const MENU = [
   { to: '/', rotulo: 'Início', icone: 'inicio' },
   {
     to: '/empresa',
-    rotulo: 'Empresa',
+    rotulo: 'A marca',
     icone: 'empresa',
     filhos: [
-      { to: '/empresa', rotulo: 'A empresa', texto: 'Quem somos, valores e como trabalhamos', icone: 'empresa' },
-      { to: '/sobre-alex-sousa', rotulo: 'Sobre Alex Sousa', texto: 'O fundador e a trajetória', icone: 'pessoa' },
+      { to: '/empresa', rotulo: 'A marca', texto: 'O que é a Alex Sousa Tech e como trabalhamos', icone: 'empresa' },
+      { to: '/sobre-alex-sousa', rotulo: 'Sobre Alex Sousa', texto: 'O desenvolvedor por trás da marca', icone: 'pessoa' },
     ],
   },
   { to: '/servicos', rotulo: 'Serviços', icone: 'servicos' },
@@ -147,7 +165,7 @@ export const DIFERENCIAIS = [
 
 export const SOBRE_EMPRESA = {
   proposta:
-    'A Alex Sousa Tech desenvolve soluções digitais personalizadas: sites, sistemas, lojas virtuais e ferramentas sob medida. Antes de propor qualquer solução, buscamos entender a necessidade de cada cliente, para que o projeto resolva o problema certo.',
+    'Com a Alex Sousa Tech, Alex Sousa desenvolve soluções digitais personalizadas: sites, sistemas, lojas virtuais e ferramentas sob medida. Antes de propor qualquer solução, buscamos entender a necessidade de cada cliente, para que o projeto resolva o problema certo.',
   missao: 'Ajudar empresas e empreendedores a crescer no digital com tecnologia bem feita, acessível e pensada para a realidade de cada negócio.',
   comoTrabalha:
     'Trabalhamos com conversa clara do início ao fim: entendimento da ideia, planejamento, desenvolvimento em etapas, testes e entrega com acompanhamento. Você sabe o que está sendo feito e por quê.',
@@ -156,7 +174,7 @@ export const SOBRE_EMPRESA = {
 // Apresentação pessoal: só na página Sobre.
 export const ALEX = {
   nome: 'Alex Sousa',
-  cargo: 'Desenvolvedor Full Stack e fundador da Alex Sousa Tech',
+  cargo: 'Desenvolvedor Full Stack e criador da marca Alex Sousa Tech',
   apresentacao:
     'Sou desenvolvedor Full Stack e atuo na criação de soluções digitais, unindo desenvolvimento, tecnologia e design para transformar ideias em projetos funcionais.',
   areas: [
@@ -173,7 +191,7 @@ export const ALEX = {
   tecnologias: ['HTML', 'CSS', 'JavaScript', 'React', 'Node.js', 'Express', 'Prisma', 'Bancos de dados', 'APIs REST'],
 };
 
-// Opções do formulário de orçamento (escolhas do visitante, não promessas da empresa).
+// Opções do formulário de orçamento (escolhas do visitante, não promessas da marca).
 export const OPCOES_ORCAMENTO = {
   tipos: [...SERVICOS.map((s) => s.nome), 'Outro tipo de projeto'],
   faixas: ['Até R$ 1.000', 'De R$ 1.000 a R$ 3.000', 'De R$ 3.000 a R$ 7.000', 'Acima de R$ 7.000', 'Ainda não sei'],

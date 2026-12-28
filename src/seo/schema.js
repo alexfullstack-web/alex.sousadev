@@ -1,41 +1,25 @@
-// Dados estruturados (JSON-LD): a empresa é a entidade principal; o fundador aparece ligado a ela.
+// Dados estruturados (JSON-LD).
+// V4.1 Fase 7: Alex Sousa Tech é uma MARCA (schema.org/Brand) de Alex Sousa, não uma empresa constituída.
+// Por isso não há "Organization", CNPJ, razão social, endereço comercial ou registro: a pessoa responsável
+// (Alex Sousa) é quem publica o site e presta os serviços, e a marca aparece ligada a ela.
 import { SITE_URL } from '../config.js';
-import { CONTATO, SERVICOS } from '../data/empresa.js';
-import { CAMINHO_SOBRE, DESCRICAO_PADRAO, FOTO_FUNDADOR, FUNDADOR, LOGO, MARCA, PROFISSAO, REDES_OFICIAIS, SLOGAN, urlAbsoluta } from './marca.js';
+import { CONTATO, MARCA_OFICIAL, SERVICOS } from '../data/empresa.js';
+import { CAMINHO_SOBRE, DESCRICAO_PADRAO, FOTO_FUNDADOR, FUNDADOR, LOGO, MARCA, PROFISSAO, REDES_OFICIAIS, SLOGAN } from './marca.js';
 
-export const ID_ORGANIZACAO = `${SITE_URL}/#organizacao`;
+export const ID_MARCA = `${SITE_URL}/#marca`;
 export const ID_PESSOA = `${SITE_URL}/#alex-sousa`;
 export const ID_WEBSITE = `${SITE_URL}/#website`;
 
-export function entidadesGlobais() {
-  return [
-    {
-      '@type': 'Organization',
-      '@id': ID_ORGANIZACAO,
-      name: MARCA,
-      url: `${SITE_URL}/`,
-      slogan: SLOGAN,
-      description: DESCRICAO_PADRAO,
-      logo: { '@type': 'ImageObject', url: LOGO.url, width: LOGO.largura, height: LOGO.altura },
-      image: LOGO.url,
-      email: CONTATO.email,
-      contactPoint: [
-        { '@type': 'ContactPoint', contactType: 'sales', email: CONTATO.email, telephone: `+${CONTATO.whatsapp}`, availableLanguage: 'Portuguese' },
-      ],
-      founder: { '@id': ID_PESSOA },
-      areaServed: { '@type': 'Country', name: 'Brasil' },
-      sameAs: REDES_OFICIAIS,
-    },
-    {
-      '@type': 'WebSite',
-      '@id': ID_WEBSITE,
-      name: MARCA,
-      url: `${SITE_URL}/`,
-      inLanguage: 'pt-BR',
-      publisher: { '@id': ID_ORGANIZACAO },
-    },
-  ];
-}
+const marca = () => ({
+  '@type': 'Brand',
+  '@id': ID_MARCA,
+  name: MARCA,
+  url: `${SITE_URL}/`,
+  slogan: SLOGAN,
+  description: DESCRICAO_PADRAO,
+  logo: { '@type': 'ImageObject', url: LOGO.url, width: LOGO.largura, height: LOGO.altura },
+  image: LOGO.url,
+});
 
 const pessoa = () => ({
   '@type': 'Person',
@@ -44,19 +28,38 @@ const pessoa = () => ({
   url: `${SITE_URL}${CAMINHO_SOBRE}`,
   jobTitle: PROFISSAO,
   image: FOTO_FUNDADOR,
-  worksFor: { '@id': ID_ORGANIZACAO },
+  email: CONTATO.email,
+  brand: { '@id': ID_MARCA },
+  // Só a cidade informada pelo Alex (sem endereço): o atendimento é online.
+  homeLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: MARCA_OFICIAL.cidade, addressRegion: MARCA_OFICIAL.uf, addressCountry: 'BR' } },
+  contactPoint: [{ '@type': 'ContactPoint', contactType: 'customer support', email: CONTATO.email, telephone: `+${CONTATO.whatsapp}`, availableLanguage: 'Portuguese' }],
   sameAs: REDES_OFICIAIS,
 });
+
+export function entidadesGlobais() {
+  return [
+    marca(),
+    pessoa(),
+    {
+      '@type': 'WebSite',
+      '@id': ID_WEBSITE,
+      name: MARCA,
+      url: `${SITE_URL}/`,
+      inLanguage: 'pt-BR',
+      publisher: { '@id': ID_PESSOA },
+      about: { '@id': ID_MARCA },
+    },
+  ];
+}
 
 export function entidadesSobre() {
   const url = `${SITE_URL}${CAMINHO_SOBRE}`;
   return [
-    pessoa(),
     {
       '@type': 'ProfilePage',
       '@id': `${url}#pagina`,
       url,
-      name: `Sobre ${FUNDADOR}, fundador da ${MARCA}`,
+      name: `Sobre ${FUNDADOR}, criador da marca ${MARCA}`,
       inLanguage: 'pt-BR',
       isPartOf: { '@id': ID_WEBSITE },
       mainEntity: { '@id': ID_PESSOA },
@@ -73,7 +76,7 @@ export function entidadesServicos() {
       itemListElement: SERVICOS.map((s, i) => ({
         '@type': 'ListItem',
         position: i + 1,
-        item: { '@type': 'Service', name: s.nome, description: s.descricao, provider: { '@id': ID_ORGANIZACAO }, url: `${SITE_URL}/servicos#${s.id}` },
+        item: { '@type': 'Service', name: s.nome, description: s.descricao, provider: { '@id': ID_PESSOA }, brand: { '@id': ID_MARCA }, url: `${SITE_URL}/servicos#${s.id}` },
       })),
     },
   ];

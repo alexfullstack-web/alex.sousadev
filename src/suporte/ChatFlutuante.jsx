@@ -1,8 +1,9 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Loader2, Maximize2, MessageCircle, MessagesSquare, X } from 'lucide-react';
+import { Loader2, Maximize2, MessageCircle, X } from 'lucide-react';
 import { linkWhatsapp } from '../data/empresa.js';
 import { statusAtendimento } from '../lib/suporte.js';
+import Robo from '../components/robo/Robo.jsx';
 
 // =============================================================================
 // Botão flutuante de atendimento (Gestão 3.0.0, Fase 9) em todas as páginas do site.
@@ -112,9 +113,12 @@ export default function ChatFlutuante() {
           <Suspense
             fallback={
               <div className="chat">
-                <p className="chat-carregando">
-                  <Loader2 size={18} className="girando" aria-hidden="true" /> Preparando o chat…
-                </p>
+                <div className="chat-carregando chat-carregando--robo" role="status">
+                  <Robo tamanho={72} humor="carregando" />
+                  <span>
+                    <Loader2 size={16} className="girando" aria-hidden="true" /> Preparando o chat…
+                  </span>
+                </div>
               </div>
             }
           >
@@ -138,7 +142,14 @@ export default function ChatFlutuante() {
         title={aberto ? 'Fechar atendimento' : `Atendimento 24 horas${humano ? ` · ${humano.label}` : ''}`}
       >
         <span className="chat-botao__pulso" aria-hidden="true" />
-        {aberto ? <X size={24} aria-hidden="true" /> : <MessagesSquare size={24} aria-hidden="true" />}
+        {/* V4.1 Fase 7: o rosto do Robô AST (com o fone de atendimento) no botão fechado. */}
+        {aberto ? (
+          <X size={24} aria-hidden="true" />
+        ) : (
+          <span className="chat-botao__robo" aria-hidden="true">
+            <img src="/img/mascote/robo-ast-160.webp" alt="" width="160" height="160" decoding="async" draggable="false" />
+          </span>
+        )}
         {!aberto && humano && !naoLidas && <span className={`chat-botao__ponto chat-botao__ponto--${tom}`} aria-hidden="true" />}
         {!aberto && naoLidas > 0 && (
           <span className="chat-botao__contador" aria-label={`${naoLidas} mensagem(ns) nova(s)`}>

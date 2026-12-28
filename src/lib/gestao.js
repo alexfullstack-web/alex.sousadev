@@ -37,7 +37,7 @@ export const listarPlanos = () => pedir(`${GESTAO_API_URL}/customer/catalog`, {}
 // O Render gratuito pode estar "acordando": o envio tem tempo maior.
 export const enviarPedido = (dados) => pedir(`${GESTAO_API_URL}/public/service-requests`, { method: 'POST', body: JSON.stringify(dados) }, 60000);
 
-// Assinatura digital pelo celular (/assinar/:token). O token vem do QR Code/link enviado pela empresa.
+// Assinatura digital pelo celular (/assinar/:token). O token vem do QR Code/link enviado pela Alex Sousa Tech.
 const assinaturaUrl = (token, rest = '') => `${GESTAO_API_URL}/public/e-signatures/${encodeURIComponent(token)}${rest}`;
 export const abrirAssinatura = (token) => pedir(assinaturaUrl(token), {}, 60000);
 export const enviarCodigoAssinatura = (token) => pedir(assinaturaUrl(token, '/code'), { method: 'POST', body: '{}' }, 30000);

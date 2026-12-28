@@ -23,6 +23,7 @@ import {
 } from '../lib/suporte.js';
 import { useClienteSite } from './useClienteSite.js';
 import { Avatar, Selo, tomAssistente } from './Perfil.jsx';
+import Robo from '../components/robo/Robo.jsx';
 import '../styles/suporte.css';
 import '../styles/conversa.css';
 
@@ -518,6 +519,7 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente: assist
     let timer = null;
     let poll = null;
     let tentativas = 0;
+    let caiu = false;
     let ativo = true;
     let entrega = null;
     const confirmar = () => {
@@ -526,11 +528,20 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente: assist
     };
     const aoEvento = (nome, d) => {
       if (nome === 'ready') {
+        // V4.1 Fase 7: depois de uma queda, relê a conversa inteira (pega também o que a equipe excluiu enquanto estava fora).
+        const voltou = caiu;
+        caiu = false;
         tentativas = 0;
         clearInterval(poll);
         poll = null;
         setConexao('live');
-        carregarRef.current(); // depois de uma queda: busca o que chegou enquanto estava fora
+        carregarRef.current(voltou);
+      } else if (nome === 'message-deleted' && typeof d.messageId === 'string') {
+        // V4.1 Fase 7: a equipe excluiu a mensagem; ela some desta tela na hora.
+        setMensagens((ms) => ms.filter((m) => m.id !== d.messageId));
+      } else if (nome === 'conversation-deleted') {
+        // A conversa foi excluída: a leitura completa recebe "não encontrada" e o chat volta ao início.
+        carregarRef.current(true);
       } else if (nome === 'message' && d.message) {
         const m = d.message;
         juntar([m]);
@@ -559,6 +570,7 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente: assist
         aoEvento,
         aoFalhar: () => {
           if (!ativo) return;
+          caiu = true;
           setConexao(typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'reconectando');
           setDigitando(null);
           if (!poll) poll = setInterval(() => carregarRef.current(), 6000);
@@ -569,6 +581,7 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente: assist
       });
     };
     const voltouInternet = () => {
+      caiu = true;
       clearTimeout(timer);
       fechar();
       setConexao('reconectando');
@@ -797,9 +810,12 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente: assist
       <div className="chat cv">
         {cabecalho}
         {identificando ? (
-          <p className="chat-carregando">
-            <Loader2 size={18} className="girando" aria-hidden="true" /> Preparando o chat…
-          </p>
+          <div className="chat-carregando chat-carregando--robo" role="status">
+            <Robo tamanho={72} humor="carregando" />
+            <span>
+              <Loader2 size={16} className="girando" aria-hidden="true" /> Preparando o chat…
+            </span>
+          </div>
         ) : (
           <Inicio canal={canal} assistente={assistente} perfil={perfil} aoIniciar={iniciou} cliente={cliente} contaApi={contaApi} mensagemInicial={mensagemInicial} contato={contato} />
         )}
@@ -810,9 +826,12 @@ export default function ChatSuporte({ canal = 'SUPPORT_PAGE', assistente: assist
     return (
       <div className="chat cv">
         {cabecalho}
-        <p className="chat-carregando">
-          <Loader2 size={18} className="girando" aria-hidden="true" /> Abrindo sua conversa…
-        </p>
+        <div className="chat-carregando chat-carregando--robo" role="status">
+          <Robo tamanho={72} humor="carregando" />
+          <span>
+            <Loader2 size={16} className="girando" aria-hidden="true" /> Abrindo sua conversa…
+          </span>
+        </div>
       </div>
     );
   }

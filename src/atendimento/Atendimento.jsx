@@ -33,6 +33,7 @@ import { useSeo } from '../hooks/useSeo.js';
 import { agendarReuniao, cancelarReuniaoPublica, consultarProtocolo, equipeAtendimento, horariosLivres } from '../lib/suporte.js';
 import { entidadesTrilha } from '../seo/schema.js';
 import { Avatar } from '../suporte/Perfil.jsx';
+import { RoboBalao } from '../components/robo/Robo.jsx';
 import '../styles/conversa.css';
 import '../styles/atendimento.css';
 
@@ -68,6 +69,11 @@ export default function Atendimento() {
         titulo="Como podemos"
         destaque="ajudar?"
         texto="Converse com a nossa equipe virtual, agende uma reunião, peça um orçamento ou acompanhe uma solicitação. Sem cadastro: cada atendimento recebe um protocolo."
+        visual={
+          <RoboBalao titulo="Escolha como quer ser atendido" tamanho={116} carregar="eager">
+            Online, a qualquer hora. Cada atendimento recebe um protocolo para você acompanhar.
+          </RoboBalao>
+        }
       >
         <Link to="/suporte" className="btn btn--primario">
           <MessagesSquare size={18} aria-hidden="true" /> Iniciar atendimento
